@@ -633,7 +633,7 @@ function twEdit(){const o=twObj;if(!o){location.hash="#dl";return}const site=o.s
   ["twShow","twAr","twEn","twUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})}
 // إحصائيات O Pix: من موقعها نفسه (/api/opix?e=stats، للمالك بس) — زوار، صور اتجهّزت، تحميلات ZIP، مشاهد بالذكاء الاصطناعي
 async function opStats(){const box=$("opStatsBody");if(!box)return;box.style.opacity=".7";box.textContent="جاري التحميل…";
-  const H=TOKEN?{Authorization:"token "+TOKEN}:{},n=v=>Number(v||0).toLocaleString("ar-EG"),site=((opObj&&opObj.site_url)||"https://pix.manostudio.stream").replace(/\/$/,"");
+  const H=TOKEN?{Authorization:"token "+TOKEN}:{},n=v=>Number(v||0).toLocaleString("ar-EG"),site="https://o-pix.pages.dev";   // always the Pages address: it answers whether or not the custom domain is set up
   const css=`<style>.px{display:grid;gap:12px}.px-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:760px){.px-top{grid-template-columns:1fr 1fr}}
 .px-k{padding:14px;border-radius:14px;background:linear-gradient(180deg,#ffffff0a,#ffffff03);border:1px solid #ff5a1f33;min-width:0}.px-k b{display:block;font-size:1.6rem;color:#ff8a5c;margin:4px 0 2px;font-weight:800}
 .px-k span{display:block;font-size:.82rem;opacity:.85}.px-k small{display:block;opacity:.6;font-size:.78rem;line-height:1.5}
@@ -654,7 +654,7 @@ async function opStats(){const box=$("opStatsBody");if(!box)return;box.style.opa
     const bar=(v,c)=>`<i style="height:${Math.max(3,Math.round(v/mx*100))}px;background:${c}"></i>`;
     const chart=days.length?`<div class="px-box"><h4>كل يوم: <span style="color:#a993ff">زوار</span> · <span style="color:#ff8a5c">صور</span> · <span style="color:#2fd08a">مشاهد</span></h4><div class="px-bars">${days.map(x=>`<div title="${esc(x.day)} · ${x.visitors} زائر · ${x.photos} صورة · ${x.scenes} مشهد"><span class="px-col">${bar(x.visitors,"#a993ff")}${bar(x.photos,"#ff8a5c")}${bar(x.scenes,"#2fd08a")}</span><em>${esc(String(x.day).slice(5))}</em></div>`).join("")}</div></div>`:"";
     box.style.opacity="1";box.innerHTML=css+`<div class="px">${top}<div class="px-two">${use}${pages}</div>${chart}<small style="opacity:.6">💰 أرباح AdSense تظهر في لوحة AdSense نفسها (الإعلانات شغّالة على الموقع بعد ربط الدومين).</small></div>`}
-  catch(e){box.style.opacity="1";box.innerHTML=`<small style="display:block;color:#e0806a">الإحصائيات مش متاحة الحين${e===403||e=="forbidden"?" (الحساب مش حساب المالك)":" — النسخة الجديدة من الموقع لسه ما اتنشرتش"}.</small>`}}
+  catch(e){box.style.opacity="1";box.innerHTML=`<small style="display:block;color:#e0806a">الإحصائيات مش متاحة الحين${e===403||e=="forbidden"?" (الحساب مش حساب المالك)":" — الموقع مش واصل"}.</small>`}}
 // O Pix: صور منتجات جاهزة للمتجر (pix.manostudio.stream) — بطاقة جنب MANO و O Caption و حروف و Replaro
 function opEdit(){const o=opObj;if(!o){location.hash="#dl";return}const site=o.site_url||"https://pix.manostudio.stream";
   app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ الداونلود</a><h2>${esc(o.menu_ar||"O Pix")}</h2><a class="ghost" href="${esc(site)}" target="_blank" rel="noopener">فتح الموقع ↗</a></div>
