@@ -620,17 +620,42 @@ function rpEdit(){const o=rpObj;if(!o){location.hash="#dl";return}const site=o.s
   const up=()=>{o.show=$("rpShow").checked;o.menu_ar=$("rpAr").value.trim();o.menu_en=$("rpEn").value.trim();o.site_url=$("rpUrl").value.trim()||"https://replaro.manostudio.stream";touch()};
   ["rpShow","rpAr","rpEn","rpUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})
   $("rpStatsGo").onclick=rpStats;rpStats()}
-// تحويل: أدوات تحويل الصور وPDF — بطاقة جنب MANO و O Caption و حروف و Replaro (من غير إحصائيات لسه)
+// تحويل: أدوات تحويل الصور وPDF — بطاقة جنب MANO و O Caption و حروف و Replaro، وإحصائياتها من موقعها (/api/use?e=stats، للمالك بس)
+async function twStats(){const box=$("twStatsBody");if(!box)return;box.style.opacity=".7";box.textContent="جاري التحميل…";
+  const H=TOKEN?{Authorization:"token "+TOKEN}:{},n=v=>Number(v||0).toLocaleString("ar-EG"),site=((twObj&&twObj.site_url)||"https://tahweel.manostudio.stream").replace(/\/$/,"");
+  const css=`<style>.hx{display:grid;gap:12px}.hx-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:760px){.hx-top{grid-template-columns:1fr 1fr}}
+.hx-k{padding:14px;border-radius:14px;background:linear-gradient(180deg,#ffffff0a,#ffffff03);border:1px solid #ffb02e33}.hx-k b{display:block;font-size:1.6rem;color:#ffd27a;margin:4px 0 2px;font-weight:800}
+.hx-k span{font-size:.82rem;opacity:.85}.hx-k small{display:block;opacity:.6;font-size:.78rem}
+.hx-t{width:100%;border-collapse:collapse;font-size:.88rem}.hx-t td,.hx-t th{padding:7px 8px;border-bottom:1px solid #ffffff12;text-align:start}.hx-t th{opacity:.65;font-weight:600}
+.hx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.hx-two{grid-template-columns:1fr}}
+.hx-box{padding:12px 14px;border-radius:14px;background:#0b0818;border:1px solid #ffffff12}.hx-box h4{margin:0 0 6px;font-size:.85rem;opacity:.75}
+.hx-bars{display:flex;align-items:flex-end;gap:6px;height:120px}.hx-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.hx-col{display:flex;gap:2px;align-items:flex-end;width:100%;justify-content:center}.hx-col i{flex:1;max-width:10px;border-radius:4px 4px 1px 1px}.hx-bars em{font-style:normal;font-size:.68rem;opacity:.55}</style>`;
+  try{const r=await fetch(site+"/api/use?e=stats",{headers:H,cache:"no-store"});const d=await r.json();if(!r.ok)throw d.error||r.status;
+    const k=(t,x)=>`<div class="hx-k"><span>${t}</span><b>${n(x.visitors||x.views)}</b><small>${n(x.views)} مشاهدة · ${n(x.uses)} تحويل</small></div>`;
+    const top=`<div class="hx-top">${k("زوار اليوم",d.today)}${k("آخر 7 أيام",d.d7)}${k("آخر 30 يوم",d.d30)}${k("من البداية",d.all)}</div>`;
+    const PN={"/":"الرئيسية","/about/":"من نحن","/privacy/":"الخصوصية","/image-converter/":"محوّل الصور","/compress-image/":"ضغط الصور","/resize-image/":"تغيير حجم الصور","/jpg-to-pdf/":"صور إلى PDF","/merge-pdf/":"دمج PDF","/split-pdf/":"تقسيم PDF","/pdf-to-jpg/":"PDF إلى JPG","/pdf-to-png/":"PDF إلى PNG"};
+    const nm=p=>PN[p]||String(p).replace(/^\/|\/$/g,"").replace(/-to-/," ← ").toUpperCase();
+    const rows=(d.d30.pages||[]).filter(x=>x.views||x.uses).slice(0,12);
+    const tools=`<div class="hx-box"><h4>الأدوات الأكثر استخداماً (آخر 30 يوم)</h4><table class="hx-t"><tr><th>الأداة</th><th>تحويل</th></tr>${rows.filter(x=>x.uses).sort((a,b)=>b.uses-a.uses).map(x=>`<tr><td>${esc(nm(x.page))}</td><td>${n(x.uses)}</td></tr>`).join("")||"<tr><td colspan=2 style='opacity:.6'>لسه ما في استخدام</td></tr>"}</table></div>`;
+    const pages=`<div class="hx-box"><h4>الصفحات (آخر 30 يوم)</h4><table class="hx-t"><tr><th>الصفحة</th><th>مشاهدات</th></tr>${rows.map(x=>`<tr><td>${esc(nm(x.page))}</td><td>${n(x.views)}</td></tr>`).join("")||"<tr><td colspan=2 style='opacity:.6'>لسه ما في زيارات</td></tr>"}</table></div>`;
+    const days=d.daily||[],mx=Math.max(1,...days.map(x=>Math.max(x.visitors||x.views,x.uses)));
+    const bar=(v,c)=>`<i style="height:${Math.max(3,Math.round(v/mx*100))}px;background:${c}"></i>`;
+    const chart=days.length?`<div class="hx-box"><h4>كل يوم: <span style="color:#a993ff">زوار</span> · <span style="color:#ffb02e">تحويل</span></h4><div class="hx-bars">${days.map(x=>`<div title="${esc(x.day)} · ${x.visitors||x.views} زائر · ${x.uses} تحويل"><span class="hx-col">${bar(x.visitors||x.views,"#a993ff")}${bar(x.uses,"#ffb02e")}</span><em>${esc(String(x.day).slice(5))}</em></div>`).join("")}</div></div>`:"";
+    box.style.opacity="1";box.innerHTML=css+`<div class="hx">${top}<div class="hx-two">${tools}${pages}</div>${chart}</div>`}
+  catch(e){box.style.opacity="1";box.innerHTML=`<small style="display:block;color:#e0806a">الإحصائيات مش متاحة الحين${e===403||e=="forbidden"?" (الحساب مش حساب المالك)":""}.</small>`}}
 function twEdit(){const o=twObj;if(!o){location.hash="#dl";return}const site=o.site_url||"https://tahweel.manostudio.stream";
   app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ الداونلود</a><h2>${esc(o.menu_ar||"تحويل")}</h2><a class="ghost" href="${esc(site)}" target="_blank" rel="noopener">فتح الموقع ↗</a></div>
   <p class="hint">أدوات مجانية لتحويل الصور وPDF داخل المتصفح بدون رفع. أي تعديل هنا + نشر = يظهر في قائمة Download خلال دقيقة.</p>
+  <div style="margin:14px 0 18px;padding:16px 18px;border:1px solid #ffb02e55;border-radius:14px;background:linear-gradient(160deg,#1e1608,#0e0b1c)"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><b style="color:#ffd27a">📊 إحصائيات تحويل</b><button type="button" class="ghost" id="twStatsGo" style="padding:4px 14px">تحديث ↻</button></div><div id="twStatsBody" style="opacity:.7">جاري التحميل…</div></div>
   <div class="mnx"><div class="mnitem" style="padding:16px">
     <label class="sw" style="font-weight:700"><input type="checkbox" id="twShow" ${o.show!==false?"checked":""}> ظاهر في قائمة Download</label>
     <div class="two"><label>الاسم في القائمة (عربي)<input id="twAr" value="${esc(o.menu_ar||"")}"></label><label>الاسم في القائمة (English)<input id="twEn" dir="ltr" value="${esc(o.menu_en||"")}"></label></div>
     <label>رابط الموقع<input id="twUrl" dir="ltr" value="${esc(site)}"></label>
   </div></div>`;
   const up=()=>{o.show=$("twShow").checked;o.menu_ar=$("twAr").value.trim();o.menu_en=$("twEn").value.trim();o.site_url=$("twUrl").value.trim()||"https://tahweel.manostudio.stream";touch()};
-  ["twShow","twAr","twEn","twUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})}
+  ["twShow","twAr","twEn","twUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})
+  $("twStatsGo").onclick=twStats;twStats()}
 // إحصائيات O Pix: من موقعها نفسه (/api/opix?e=stats، للمالك بس) — زوار، صور اتجهّزت، تحميلات ZIP، مشاهد بالذكاء الاصطناعي
 async function opStats(){const box=$("opStatsBody");if(!box)return;box.style.opacity=".7";box.textContent="جاري التحميل…";
   const H=TOKEN?{Authorization:"token "+TOKEN}:{},n=v=>Number(v||0).toLocaleString("ar-EG"),site="https://o-pix.pages.dev";   // always the Pages address: it answers whether or not the custom domain is set up
