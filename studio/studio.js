@@ -631,17 +631,43 @@ function twEdit(){const o=twObj;if(!o){location.hash="#dl";return}const site=o.s
   </div></div>`;
   const up=()=>{o.show=$("twShow").checked;o.menu_ar=$("twAr").value.trim();o.menu_en=$("twEn").value.trim();o.site_url=$("twUrl").value.trim()||"https://tahweel.manostudio.stream";touch()};
   ["twShow","twAr","twEn","twUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})}
+// إحصائيات O Pix: من موقعها نفسه (/api/opix?e=stats، للمالك بس) — زوار، صور اتجهّزت، تحميلات ZIP، مشاهد بالذكاء الاصطناعي
+async function opStats(){const box=$("opStatsBody");if(!box)return;box.style.opacity=".7";box.textContent="جاري التحميل…";
+  const H=TOKEN?{Authorization:"token "+TOKEN}:{},n=v=>Number(v||0).toLocaleString("ar-EG"),site=((opObj&&opObj.site_url)||"https://pix.manostudio.stream").replace(/\/$/,"");
+  const css=`<style>.px{display:grid;gap:12px}.px-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:760px){.px-top{grid-template-columns:1fr 1fr}}
+.px-k{padding:14px;border-radius:14px;background:linear-gradient(180deg,#ffffff0a,#ffffff03);border:1px solid #ff5a1f33;min-width:0}.px-k b{display:block;font-size:1.6rem;color:#ff8a5c;margin:4px 0 2px;font-weight:800}
+.px-k span{display:block;font-size:.82rem;opacity:.85}.px-k small{display:block;opacity:.6;font-size:.78rem;line-height:1.5}
+.px-t{width:100%;border-collapse:collapse;font-size:.88rem}.px-t td,.px-t th{padding:7px 8px;border-bottom:1px solid #ffffff12;text-align:start}.px-t th{opacity:.65;font-weight:600}
+.px-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.px-two{grid-template-columns:1fr}}
+.px-box{padding:12px 14px;border-radius:14px;background:#120a06;border:1px solid #ffffff12}.px-box h4{margin:0 0 6px;font-size:.85rem;opacity:.75}
+.px-bars{display:flex;align-items:flex-end;gap:6px;height:120px}.px-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.px-col{display:flex;gap:2px;align-items:flex-end;width:100%;justify-content:center}.px-col i{flex:1;max-width:10px;border-radius:4px 4px 1px 1px}.px-bars em{font-style:normal;font-size:.68rem;opacity:.55}</style>`;
+  try{const r=await fetch(site+"/api/opix?e=stats",{headers:H,cache:"no-store"});const d=await r.json();if(!r.ok)throw d.error||r.status;
+    const k=(t,v,sub)=>`<div class="px-k"><span>${t}</span><b>${v}</b><small>${sub||""}</small></div>`;
+    const sub=x=>`${n(x.photos)} صورة · ${n(x.zip)} تحميل ZIP · ${n(x.scene)} مشهد`;
+    const top=`<div class="px-top">${k("زوار اليوم",n(d.today.visitors),sub(d.today))}${k("آخر 7 أيام",n(d.d7.visitors),sub(d.d7))}${k("آخر 30 يوم",n(d.d30.visitors),sub(d.d30))}${k("من البداية",n(d.all.visitors),sub(d.all))}</div>`;
+    const PN={home:"الصفحة العربية",en:"English page",privacy:"الخصوصية"},f=(l,key,v)=>(l||[]).find(x=>x[key]==v)||{};
+    const use=`<div class="px-box"><h4>الاستخدام (آخر 30 يوم)</h4><table class="px-t"><tr><th></th><th>العدد</th></tr>
+      <tr><td>صور اتجهّزت</td><td>${n(d.d30.photos)}</td></tr><tr><td>دفعات (مرات تشغيل)</td><td>${n(d.d30.batch)}</td></tr><tr><td>تحميل ZIP</td><td>${n(d.d30.zip)}</td></tr><tr><td>مشاهد بالذكاء الاصطناعي</td><td>${n(d.d30.scene)}</td></tr></table></div>`;
+    const pages=`<div class="px-box"><h4>الصفحات (آخر 30 يوم)</h4><table class="px-t"><tr><th>الصفحة</th><th>زوار</th><th>مشاهدات</th></tr>${Object.keys(PN).map(p=>{const x=f(d.d30.pages,"page",p);return `<tr><td>${PN[p]}</td><td>${n(x.visitors)}</td><td>${n(x.views)}</td></tr>`}).join("")}</table></div>`;
+    const days=d.daily||[],mx=Math.max(1,...days.map(x=>Math.max(x.visitors,x.photos,x.scenes)));
+    const bar=(v,c)=>`<i style="height:${Math.max(3,Math.round(v/mx*100))}px;background:${c}"></i>`;
+    const chart=days.length?`<div class="px-box"><h4>كل يوم: <span style="color:#a993ff">زوار</span> · <span style="color:#ff8a5c">صور</span> · <span style="color:#2fd08a">مشاهد</span></h4><div class="px-bars">${days.map(x=>`<div title="${esc(x.day)} · ${x.visitors} زائر · ${x.photos} صورة · ${x.scenes} مشهد"><span class="px-col">${bar(x.visitors,"#a993ff")}${bar(x.photos,"#ff8a5c")}${bar(x.scenes,"#2fd08a")}</span><em>${esc(String(x.day).slice(5))}</em></div>`).join("")}</div></div>`:"";
+    box.style.opacity="1";box.innerHTML=css+`<div class="px">${top}<div class="px-two">${use}${pages}</div>${chart}<small style="opacity:.6">💰 أرباح AdSense تظهر في لوحة AdSense نفسها (الإعلانات شغّالة على الموقع بعد ربط الدومين).</small></div>`}
+  catch(e){box.style.opacity="1";box.innerHTML=`<small style="display:block;color:#e0806a">الإحصائيات مش متاحة الحين${e===403||e=="forbidden"?" (الحساب مش حساب المالك)":" — النسخة الجديدة من الموقع لسه ما اتنشرتش"}.</small>`}}
 // O Pix: صور منتجات جاهزة للمتجر (pix.manostudio.stream) — بطاقة جنب MANO و O Caption و حروف و Replaro
 function opEdit(){const o=opObj;if(!o){location.hash="#dl";return}const site=o.site_url||"https://pix.manostudio.stream";
   app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ الداونلود</a><h2>${esc(o.menu_ar||"O Pix")}</h2><a class="ghost" href="${esc(site)}" target="_blank" rel="noopener">فتح الموقع ↗</a></div>
   <p class="hint">أداة تجهيز صور المنتجات للمتاجر. أي تعديل هنا + نشر = يظهر في قائمة Download خلال دقيقة.</p>
+  <div style="margin:14px 0 18px;padding:16px 18px;border:1px solid #ff5a1f55;border-radius:14px;background:linear-gradient(160deg,#1f0f08,#0e0b1c)"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><b style="color:#ff8a5c">📊 إحصائيات O Pix</b><button type="button" class="ghost" id="opStatsGo" style="padding:4px 14px">تحديث ↻</button></div><div id="opStatsBody" style="opacity:.7">جاري التحميل…</div></div>
   <div class="mnx"><div class="mnitem" style="padding:16px">
     <label class="sw" style="font-weight:700"><input type="checkbox" id="opShow" ${o.show!==false?"checked":""}> ظاهر في قائمة Download</label>
     <div class="two"><label>الاسم في القائمة (عربي)<input id="opAr" value="${esc(o.menu_ar||"")}"></label><label>الاسم في القائمة (English)<input id="opEn" dir="ltr" value="${esc(o.menu_en||"")}"></label></div>
     <label>رابط الموقع<input id="opUrl" dir="ltr" value="${esc(site)}"></label>
   </div></div>`;
   const up=()=>{o.show=$("opShow").checked;o.menu_ar=$("opAr").value.trim();o.menu_en=$("opEn").value.trim();o.site_url=$("opUrl").value.trim()||"https://pix.manostudio.stream";touch()};
-  ["opShow","opAr","opEn","opUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})}
+  ["opShow","opAr","opEn","opUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})
+  $("opStatsGo").onclick=opStats;opStats()}
 function dlEdit(k){if(k=="mano")return mnEdit();if(k=="ocaption")return ocEdit();if(k=="horoof")return hfEdit();if(k=="replaro")return rpEdit();if(k=="opix")return opEdit();if(k=="tahweel")return twEdit();const x=dlItems.find(i=>i._k==k);if(!x){location.hash="#dl";return}
   app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ كل المشاركات</a><h2>${x.title?esc(x.title):"مشاركة جديدة"}</h2><button class="ghost red" id="delP">حذف المشاركة</button></div>
   <div class="form">
