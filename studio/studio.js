@@ -6,7 +6,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 let TOKEN="",base="",cats=[],origCatsDoc={},origCatIds="",st=null,orig=[],cur=null,dirty=false,busy=false;
 // باقي الموقع: القائمة العلوية، الداونلود، الإعدادات
 const NAVD=[{type:"link",label_ar:"أعمالي",label_en:"Portfolio",href:"#gallery",show:true},{type:"link",label_ar:"تواصل معي",label_en:"Contact",href:"#contact",show:true},{type:"downloads",label_ar:"Download",label_en:"Download",show:true}];
-let galBase="",navItems=[],dlItems=[],dlOrig=[],setObj={},conObj={},mnObj=null,ocObj=null,hfObj=null,rpObj=null,twObj=null,opObj=null,osObj=null,otObj=null,docs0={},KN=0;const dlFiles=new Map(),dlDocs={};
+let galBase="",navItems=[],dlItems=[],dlOrig=[],setObj={},conObj={},mnObj=null,ocObj=null,hfObj=null,rpObj=null,twObj=null,opObj=null,osObj=null,otObj=null,apObj=null,docs0={},KN=0;const dlFiles=new Map(),dlDocs={};
 const key=()=>"k"+(KN++);
 const S={up:"last",autoPub:true};try{S.up=localStorage.studioUp||"last";S.autoPub=localStorage.studioAutoPub!="0"}catch(_){}
 // المجموعات: كل مجموعة بتبدأ بعنصر عليه _div (أو أول عنصر)
@@ -38,7 +38,7 @@ async function start(){app.innerHTML=`<p class="empty">جاري تحميل ال�
     const ref=await gh("/git/ref/heads/"+BR);base=ref.object.sha;
     const raw=p=>gh("/contents/"+p+"?ref="+base,{raw:1,headers:{Accept:"application/vnd.github.raw+json"}});
     const opt=(p,d)=>raw(p).then(JSON.parse).catch(e=>{if(e.status==404)return d;throw e});
-    const [g,c,nv,dl,se,co,mn]=await Promise.all([raw("content/gallery.json"),raw("content/categories.json"),opt("content/nav.json",null),opt("content/downloads.json",{items:[]}),opt("content/settings.json",{}),opt("content/contact.json",{}),opt("content/mano.json",null)]);mnObj=mn;ocObj=await opt("content/ocaption.json",null);hfObj=await opt("content/horoof.json",null);rpObj=await opt("content/replaro.json",null);twObj=await opt("content/tahweel.json",null);opObj=await opt("content/opix.json",null);osObj=await opt("content/oshorts.json",null);otObj=await opt("content/otools.json",null);
+    const [g,c,nv,dl,se,co,mn]=await Promise.all([raw("content/gallery.json"),raw("content/categories.json"),opt("content/nav.json",null),opt("content/downloads.json",{items:[]}),opt("content/settings.json",{}),opt("content/contact.json",{}),opt("content/mano.json",null)]);mnObj=mn;ocObj=await opt("content/ocaption.json",null);hfObj=await opt("content/horoof.json",null);rpObj=await opt("content/replaro.json",null);twObj=await opt("content/tahweel.json",null);opObj=await opt("content/opix.json",null);osObj=await opt("content/oshorts.json",null);otObj=await opt("content/otools.json",null);apObj=await opt("content/apps.json",null);
     dlDocs.dl=dl;navItems=((nv&&nv.items)||NAVD).map(x=>Object.assign({},x,{_k:key()}));
     dlItems=(dl.items||[]).map(x=>Object.assign({},x,{_k:key()}));dlOrig=JSON.parse(JSON.stringify(dl.items||[]));setObj=se;conObj=co;docs0=siteDocs();if(!nv)docs0["content/nav.json"]="";
     orig=JSON.parse(g).photos||[];origCatsDoc=JSON.parse(c);cats=origCatsDoc.categories||[];origCatIds=JSON.stringify(cats);st=C.load(orig,cats);galBase=JSON.stringify(C.build(C.load(orig,cats),cats));
@@ -357,7 +357,7 @@ function siteDocs(){
   const dl=dlItems.map(x=>{const r=C.clean(x);if(x._ed){const im=[...new Set([r.cover,...C.bodyImgs(r.body)].filter(Boolean))];if(im.length)r.images=im;else delete r.images}return r});
   return {"content/nav.json":JSON.stringify({items:navItems.map(x=>{const r=strip(x);r.show=x.show!==false;return r})},null,2),
     "content/downloads.json":JSON.stringify(Object.assign({},dlDocs.dl||{},{items:dl}),null,2),
-    "content/settings.json":JSON.stringify(setObj,null,2),"content/contact.json":JSON.stringify(conObj,null,2),...(mnObj?{"content/mano.json":JSON.stringify(mnObj,null,2)}:{}),...(ocObj?{"content/ocaption.json":JSON.stringify(ocObj,null,2)}:{}),...(hfObj?{"content/horoof.json":JSON.stringify(hfObj,null,2)}:{}),...(rpObj?{"content/replaro.json":JSON.stringify(rpObj,null,2)}:{}),...(twObj?{"content/tahweel.json":JSON.stringify(twObj,null,2)}:{}),...(opObj?{"content/opix.json":JSON.stringify(opObj,null,2)}:{}),...(osObj?{"content/oshorts.json":JSON.stringify(osObj,null,2)}:{}),...(otObj?{"content/otools.json":JSON.stringify(otObj,null,2)}:{})}}
+    "content/settings.json":JSON.stringify(setObj,null,2),"content/contact.json":JSON.stringify(conObj,null,2),...(mnObj?{"content/mano.json":JSON.stringify(mnObj,null,2)}:{}),...(ocObj?{"content/ocaption.json":JSON.stringify(ocObj,null,2)}:{}),...(hfObj?{"content/horoof.json":JSON.stringify(hfObj,null,2)}:{}),...(rpObj?{"content/replaro.json":JSON.stringify(rpObj,null,2)}:{}),...(twObj?{"content/tahweel.json":JSON.stringify(twObj,null,2)}:{}),...(opObj?{"content/opix.json":JSON.stringify(opObj,null,2)}:{}),...(osObj?{"content/oshorts.json":JSON.stringify(osObj,null,2)}:{}),...(otObj?{"content/otools.json":JSON.stringify(otObj,null,2)}:{}),...(apObj?{"content/apps.json":JSON.stringify(apObj,null,2)}:{})}}
 function usedDlFiles(){const u=new Set();dlItems.forEach(x=>C.dlPaths(x).forEach(p=>u.add(p.slice(1))));return [...dlFiles.keys()].filter(p=>u.has(p)&&!dlFiles.get(p).done)}
 const dsrc=p=>{const f=p&&dlFiles.get(String(p).replace(/^\//,""));return f?f.url:p};
 const touch=()=>setDirty(true);
@@ -391,6 +391,7 @@ function dlList(){
   if(mnObj&&opObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="opCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/opix-card.png" alt="" draggable="false">${opObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(opObj.menu_ar||"O Pix")}</b><span>${esc((opObj.site_url||"").replace(/^https?:\/\//,""))} · صور منتجات جاهزة للمتجر</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/opix";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/opix"}}
   if(mnObj&&osObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="osCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/oshorts-card.jpg" alt="" draggable="false">${osObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(osObj.menu_ar||"O Shorts")}</b><span>${esc((osObj.site_url||"").replace(/^https?:\/\//,""))} · شورتس من الفيديوهات الطويلة</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/oshorts";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/oshorts"}}
   if(mnObj&&otObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="otCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/otools-card.png" alt="" draggable="false">${otObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(otObj.menu_ar||"O Tools")}</b><span>${esc((otObj.site_url||"").replace(/^https?:\/\//,""))} · أدوات مجانية لصنّاع المحتوى</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/otools";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/otools"}}
+  if(mnObj&&apObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="apCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/apps-card.png" alt="" draggable="false">${apObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(apObj.menu_ar||"MANO STUDIO Apps")}</b><span>${esc((apObj.site_url||"").replace(/^https?:\/\//,""))} · كل البرامج والمواقع</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/apps";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/apps"}}
   const g=$("dcards");if(!g)return;
   g.querySelectorAll("img").forEach(im=>im.onerror=()=>im.remove());
   g.onclick=e=>{const c=e.target.closest(".card");if(c)location.hash="#dl/"+c.dataset.id};g.onkeydown=e=>{const c=e.target.closest(".card");if(c&&e.key=="Enter")c.click()};
@@ -769,7 +770,42 @@ function osEdit(){const o=osObj;if(!o){location.hash="#dl";return}const site=o.s
   const up=()=>{o.show=$("osShow").checked;o.menu_ar=$("osAr").value.trim();o.menu_en=$("osEn").value.trim();o.site_url=$("osUrl").value.trim()||"https://shorts.manostudio.stream";touch()};
   ["osShow","osAr","osEn","osUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})
   $("osStatsGo").onclick=osStats;osStats()}
-function dlEdit(k){if(k=="mano")return mnEdit();if(k=="ocaption")return ocEdit();if(k=="horoof")return hfEdit();if(k=="replaro")return rpEdit();if(k=="opix")return opEdit();if(k=="oshorts")return osEdit();if(k=="otools")return otEdit();if(k=="tahweel")return twEdit();const x=dlItems.find(i=>i._k==k);if(!x){location.hash="#dl";return}
+async function apStats(){const box=$("apStatsBody");if(!box)return;box.style.opacity=".7";box.textContent="جاري التحميل…";
+  const H=TOKEN?{Authorization:"token "+TOKEN}:{},n=v=>Number(v||0).toLocaleString("ar-EG"),site=((apObj&&apObj.site_url)||"https://apps.manostudio.stream").replace(/\/$/,"");
+  const css=`<style>.hx{display:grid;gap:12px}.hx-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:760px){.hx-top{grid-template-columns:1fr 1fr}}
+.hx-k{padding:14px;border-radius:14px;background:linear-gradient(180deg,#ffffff0a,#ffffff03);border:1px solid #ffb02e33}.hx-k b{display:block;font-size:1.6rem;color:#ffd27a;margin:4px 0 2px;font-weight:800}
+.hx-k span{font-size:.82rem;opacity:.85}.hx-k small{display:block;opacity:.6;font-size:.78rem}
+.hx-t{width:100%;border-collapse:collapse;font-size:.88rem}.hx-t td,.hx-t th{padding:7px 8px;border-bottom:1px solid #ffffff12;text-align:start}.hx-t th{opacity:.65;font-weight:600}
+.hx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.hx-two{grid-template-columns:1fr}}
+.hx-box{padding:12px 14px;border-radius:14px;background:#0b0818;border:1px solid #ffffff12}.hx-box h4{margin:0 0 6px;font-size:.85rem;opacity:.75}
+.hx-bars{display:flex;align-items:flex-end;gap:6px;height:120px}.hx-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.hx-col{display:flex;gap:2px;align-items:flex-end;width:100%;justify-content:center}.hx-col i{flex:1;max-width:10px;border-radius:4px 4px 1px 1px}.hx-bars em{font-style:normal;font-size:.68rem;opacity:.55}</style>`;
+  try{const r=await fetch(site+"/api/use?e=stats",{headers:H,cache:"no-store"});const d=await r.json();if(!r.ok)throw d.error||r.status;
+    const k=(t,x)=>`<div class="hx-k"><span>${t}</span><b>${n(x.visitors||x.views)}</b><small>${n(x.views)} مشاهدة · ${n(x.uses)} نقرة على البرامج</small></div>`;
+    const top=`<div class="hx-top">${k("زوار اليوم",d.today)}${k("آخر 7 أيام",d.d7)}${k("آخر 30 يوم",d.d30)}${k("من البداية",d.all)}</div>`;
+        const PN={"/":"الصفحة العربية","/en/":"الصفحة الإنجليزية","/mano":"MANO","/caption":"O Caption","/shorts":"O Shorts","/pix":"O Pix","/tahweel":"تحويل","/horoof":"حروف","/otools":"O Tools","/replaro":"Replaro","/runner":"اللعبة"};const PN0={"/image-converter/":"محوّل الصور","/compress-image/":"ضغط الصور","/resize-image/":"تغيير حجم الصور","/jpg-to-pdf/":"صور إلى PDF","/merge-pdf/":"دمج PDF","/split-pdf/":"تقسيم PDF","/pdf-to-jpg/":"PDF إلى JPG","/pdf-to-png/":"PDF إلى PNG"};
+    const nm=p=>PN[p]||String(p).replace(/^\/|\/$/g,"");
+    const rows=(d.d30.pages||[]).filter(x=>x.views||x.uses).slice(0,20);
+    const tools=`<div class="hx-box"><h4>البرامج الأكثر نقراً (آخر 30 يوم)</h4><table class="hx-t"><tr><th>البرنامج</th><th>نقرات</th></tr>${rows.filter(x=>x.uses).sort((a,b)=>b.uses-a.uses).map(x=>`<tr><td>${esc(nm(x.page))}</td><td>${n(x.uses)}</td></tr>`).join("")||"<tr><td colspan=2 style='opacity:.6'>لسه ما في نقرات</td></tr>"}</table></div>`;
+    const pages=`<div class="hx-box"><h4>الصفحات (آخر 30 يوم)</h4><table class="hx-t"><tr><th>الصفحة</th><th>مشاهدات</th></tr>${rows.filter(x=>x.views).map(x=>`<tr><td>${esc(nm(x.page))}</td><td>${n(x.views)}</td></tr>`).join("")||"<tr><td colspan=2 style='opacity:.6'>لسه ما في زيارات</td></tr>"}</table></div>`;
+    const days=d.daily||[],mx=Math.max(1,...days.map(x=>Math.max(x.visitors||x.views,x.uses,x.downloads||0)));
+    const bar=(v,c)=>`<i style="height:${Math.max(3,Math.round(v/mx*100))}px;background:${c}"></i>`;
+    const chart=days.length?`<div class="hx-box"><h4>كل يوم: <span style="color:#a993ff">زوار</span> · <span style="color:#ffb02e">نقرات</span></h4><div class="hx-bars">${days.map(x=>`<div title="${esc(x.day)} · ${x.visitors||x.views} زائر · ${x.uses} نقرة"><span class="hx-col">${bar(x.visitors||x.views,"#a993ff")}${bar(x.uses,"#ffb02e")}</span><em>${esc(String(x.day).slice(5))}</em></div>`).join("")}</div></div>`:"";
+    box.style.opacity="1";box.innerHTML=css+`<div class="hx">${top}<div class="hx-two">${tools}${pages}</div>${chart}</div>`}
+  catch(e){box.style.opacity="1";box.innerHTML=`<small style="display:block;color:#e0806a">الإحصائيات مش متاحة الحين${e===403||e=="forbidden"?" (الحساب مش حساب المالك)":""}.</small>`}}
+function apEdit(){const o=apObj;if(!o){location.hash="#dl";return}const site=o.site_url||"https://apps.manostudio.stream";
+  app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ الداونلود</a><h2>${esc(o.menu_ar||"MANO STUDIO Apps")}</h2><a class="ghost" href="${esc(site)}" target="_blank" rel="noopener">فتح الموقع ↗</a></div>
+  <p class="hint">موقع يجمع كل برامج ومواقع MANO STUDIO في مكان واحد (عربي وإنجليزي). الإحصائيات: الزوار ومين بيدوس على أنهي برنامج. أي تعديل هنا + نشر = يظهر في قائمة Download خلال دقيقة.</p>
+  <div style="margin:14px 0 18px;padding:16px 18px;border:1px solid #ffb02e55;border-radius:14px;background:linear-gradient(160deg,#1e1608,#0e0b1c)"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><b style="color:#ffd27a">📊 إحصائيات موقع كل البرامج</b><button type="button" class="ghost" id="apStatsGo" style="padding:4px 14px">تحديث ↻</button></div><div id="apStatsBody" style="opacity:.7">جاري التحميل…</div></div>
+  <div class="mnx"><div class="mnitem" style="padding:16px">
+    <label class="sw" style="font-weight:700"><input type="checkbox" id="apShow" ${o.show!==false?"checked":""}> ظاهر في قائمة Download</label>
+    <div class="two"><label>الاسم في القائمة (عربي)<input id="apAr" value="${esc(o.menu_ar||"")}"></label><label>الاسم في القائمة (English)<input id="apEn" dir="ltr" value="${esc(o.menu_en||"")}"></label></div>
+    <label>رابط الموقع<input id="apUrl" dir="ltr" value="${esc(site)}"></label>
+  </div></div>`;
+  const up=()=>{o.show=$("apShow").checked;o.menu_ar=$("apAr").value.trim();o.menu_en=$("apEn").value.trim();o.site_url=$("apUrl").value.trim()||"https://apps.manostudio.stream";touch()};
+  ["apShow","apAr","apEn","apUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})
+  $("apStatsGo").onclick=apStats;apStats()}
+function dlEdit(k){if(k=="mano")return mnEdit();if(k=="ocaption")return ocEdit();if(k=="horoof")return hfEdit();if(k=="replaro")return rpEdit();if(k=="opix")return opEdit();if(k=="oshorts")return osEdit();if(k=="otools")return otEdit();if(k=="apps")return apEdit();if(k=="tahweel")return twEdit();const x=dlItems.find(i=>i._k==k);if(!x){location.hash="#dl";return}
   app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ كل المشاركات</a><h2>${x.title?esc(x.title):"مشاركة جديدة"}</h2><button class="ghost red" id="delP">حذف المشاركة</button></div>
   <div class="form">
    <label>العنوان<input id="f_title" value="${esc(x.title)}" placeholder="مثلاً: حزمة تأثيرات نصوص عربية"></label>
