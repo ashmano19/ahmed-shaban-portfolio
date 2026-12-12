@@ -6,7 +6,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 let TOKEN="",base="",cats=[],origCatsDoc={},origCatIds="",st=null,orig=[],cur=null,dirty=false,busy=false;
 // باقي الموقع: القائمة العلوية، الداونلود، الإعدادات
 const NAVD=[{type:"link",label_ar:"أعمالي",label_en:"Portfolio",href:"#gallery",show:true},{type:"link",label_ar:"تواصل معي",label_en:"Contact",href:"#contact",show:true},{type:"downloads",label_ar:"Download",label_en:"Download",show:true}];
-let galBase="",navItems=[],dlItems=[],dlOrig=[],setObj={},conObj={},mnObj=null,ocObj=null,hfObj=null,rpObj=null,twObj=null,opObj=null,osObj=null,otObj=null,apObj=null,docs0={},KN=0;const dlFiles=new Map(),dlDocs={};
+let galBase="",navItems=[],dlItems=[],dlOrig=[],setObj={},conObj={},mnObj=null,ocObj=null,hfObj=null,rpObj=null,twObj=null,opObj=null,osObj=null,otObj=null,apObj=null,phObj=null,docs0={},KN=0;const dlFiles=new Map(),dlDocs={};
 const key=()=>"k"+(KN++);
 const S={up:"last",autoPub:true};try{S.up=localStorage.studioUp||"last";S.autoPub=localStorage.studioAutoPub!="0"}catch(_){}
 // المجموعات: كل مجموعة بتبدأ بعنصر عليه _div (أو أول عنصر)
@@ -38,7 +38,7 @@ async function start(){app.innerHTML=`<p class="empty">جاري تحميل ال�
     const ref=await gh("/git/ref/heads/"+BR);base=ref.object.sha;
     const raw=p=>gh("/contents/"+p+"?ref="+base,{raw:1,headers:{Accept:"application/vnd.github.raw+json"}});
     const opt=(p,d)=>raw(p).then(JSON.parse).catch(e=>{if(e.status==404)return d;throw e});
-    const [g,c,nv,dl,se,co,mn]=await Promise.all([raw("content/gallery.json"),raw("content/categories.json"),opt("content/nav.json",null),opt("content/downloads.json",{items:[]}),opt("content/settings.json",{}),opt("content/contact.json",{}),opt("content/mano.json",null)]);mnObj=mn;ocObj=await opt("content/ocaption.json",null);hfObj=await opt("content/horoof.json",null);rpObj=await opt("content/replaro.json",null);twObj=await opt("content/tahweel.json",null);opObj=await opt("content/opix.json",null);osObj=await opt("content/oshorts.json",null);otObj=await opt("content/otools.json",null);apObj=await opt("content/apps.json",null);
+    const [g,c,nv,dl,se,co,mn]=await Promise.all([raw("content/gallery.json"),raw("content/categories.json"),opt("content/nav.json",null),opt("content/downloads.json",{items:[]}),opt("content/settings.json",{}),opt("content/contact.json",{}),opt("content/mano.json",null)]);mnObj=mn;ocObj=await opt("content/ocaption.json",null);hfObj=await opt("content/horoof.json",null);rpObj=await opt("content/replaro.json",null);twObj=await opt("content/tahweel.json",null);opObj=await opt("content/opix.json",null);osObj=await opt("content/oshorts.json",null);otObj=await opt("content/otools.json",null);apObj=await opt("content/apps.json",null);phObj=await opt("content/phones.json",null);
     dlDocs.dl=dl;navItems=((nv&&nv.items)||NAVD).map(x=>Object.assign({},x,{_k:key()}));
     dlItems=(dl.items||[]).map(x=>Object.assign({},x,{_k:key()}));dlOrig=JSON.parse(JSON.stringify(dl.items||[]));setObj=se;conObj=co;docs0=siteDocs();if(!nv)docs0["content/nav.json"]="";
     orig=JSON.parse(g).photos||[];origCatsDoc=JSON.parse(c);cats=origCatsDoc.categories||[];origCatIds=JSON.stringify(cats);st=C.load(orig,cats);galBase=JSON.stringify(C.build(C.load(orig,cats),cats));
@@ -357,7 +357,7 @@ function siteDocs(){
   const dl=dlItems.map(x=>{const r=C.clean(x);if(x._ed){const im=[...new Set([r.cover,...C.bodyImgs(r.body)].filter(Boolean))];if(im.length)r.images=im;else delete r.images}return r});
   return {"content/nav.json":JSON.stringify({items:navItems.map(x=>{const r=strip(x);r.show=x.show!==false;return r})},null,2),
     "content/downloads.json":JSON.stringify(Object.assign({},dlDocs.dl||{},{items:dl}),null,2),
-    "content/settings.json":JSON.stringify(setObj,null,2),"content/contact.json":JSON.stringify(conObj,null,2),...(mnObj?{"content/mano.json":JSON.stringify(mnObj,null,2)}:{}),...(ocObj?{"content/ocaption.json":JSON.stringify(ocObj,null,2)}:{}),...(hfObj?{"content/horoof.json":JSON.stringify(hfObj,null,2)}:{}),...(rpObj?{"content/replaro.json":JSON.stringify(rpObj,null,2)}:{}),...(twObj?{"content/tahweel.json":JSON.stringify(twObj,null,2)}:{}),...(opObj?{"content/opix.json":JSON.stringify(opObj,null,2)}:{}),...(osObj?{"content/oshorts.json":JSON.stringify(osObj,null,2)}:{}),...(otObj?{"content/otools.json":JSON.stringify(otObj,null,2)}:{}),...(apObj?{"content/apps.json":JSON.stringify(apObj,null,2)}:{})}}
+    "content/settings.json":JSON.stringify(setObj,null,2),"content/contact.json":JSON.stringify(conObj,null,2),...(mnObj?{"content/mano.json":JSON.stringify(mnObj,null,2)}:{}),...(ocObj?{"content/ocaption.json":JSON.stringify(ocObj,null,2)}:{}),...(hfObj?{"content/horoof.json":JSON.stringify(hfObj,null,2)}:{}),...(rpObj?{"content/replaro.json":JSON.stringify(rpObj,null,2)}:{}),...(twObj?{"content/tahweel.json":JSON.stringify(twObj,null,2)}:{}),...(opObj?{"content/opix.json":JSON.stringify(opObj,null,2)}:{}),...(osObj?{"content/oshorts.json":JSON.stringify(osObj,null,2)}:{}),...(otObj?{"content/otools.json":JSON.stringify(otObj,null,2)}:{}),...(apObj?{"content/apps.json":JSON.stringify(apObj,null,2)}:{}),...(phObj?{"content/phones.json":JSON.stringify(phObj,null,2)}:{})}}
 function usedDlFiles(){const u=new Set();dlItems.forEach(x=>C.dlPaths(x).forEach(p=>u.add(p.slice(1))));return [...dlFiles.keys()].filter(p=>u.has(p)&&!dlFiles.get(p).done)}
 const dsrc=p=>{const f=p&&dlFiles.get(String(p).replace(/^\//,""));return f?f.url:p};
 const touch=()=>setDirty(true);
@@ -392,6 +392,7 @@ function dlList(){
   if(mnObj&&osObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="osCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/oshorts-card.jpg" alt="" draggable="false">${osObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(osObj.menu_ar||"O Shorts")}</b><span>${esc((osObj.site_url||"").replace(/^https?:\/\//,""))} · شورتس من الفيديوهات الطويلة</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/oshorts";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/oshorts"}}
   if(mnObj&&otObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="otCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/otools-card.png" alt="" draggable="false">${otObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(otObj.menu_ar||"O Tools")}</b><span>${esc((otObj.site_url||"").replace(/^https?:\/\//,""))} · أدوات مجانية لصنّاع المحتوى</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/otools";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/otools"}}
   if(mnObj&&apObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="apCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/apps-card.png" alt="" draggable="false">${apObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(apObj.menu_ar||"MANO STUDIO Apps")}</b><span>${esc((apObj.site_url||"").replace(/^https?:\/\//,""))} · كل البرامج والمواقع</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/apps";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/apps"}}
+  if(mnObj&&phObj){const box=$("mnCard").parentNode,d=document.createElement("div");d.className="card dcard";d.id="phCard";d.tabIndex=0;d.setAttribute("role","link");d.innerHTML=`<img src="/images/phones-card.png" alt="" draggable="false">${phObj.show===false?"<i>مخفي</i>":""}<div><b>${esc(phObj.menu_ar||"MANO Phones")}</b><span>${esc((phObj.site_url||"").replace(/^https?:\/\//,""))} · موبايلات أندرويد على الكمبيوتر</span></div>`;box.appendChild(d);d.onclick=()=>location.hash="#dl/phones";d.onkeydown=e=>{if(e.key=="Enter")location.hash="#dl/phones"}}
   if(mnObj){const box=$("mnCard").parentNode;[...box.children].filter(c=>c.querySelector(":scope>i")).forEach(c=>box.appendChild(c))}
   const g=$("dcards");if(!g)return;
   g.querySelectorAll("img").forEach(im=>im.onerror=()=>im.remove());
@@ -806,7 +807,29 @@ function apEdit(){const o=apObj;if(!o){location.hash="#dl";return}const site=o.s
   const up=()=>{o.show=$("apShow").checked;o.menu_ar=$("apAr").value.trim();o.menu_en=$("apEn").value.trim();o.site_url=$("apUrl").value.trim()||"https://apps.manostudio.stream";touch()};
   ["apShow","apAr","apEn","apUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})
   $("apStatsGo").onclick=apStats;apStats()}
-function dlEdit(k){if(k=="mano")return mnEdit();if(k=="ocaption")return ocEdit();if(k=="horoof")return hfEdit();if(k=="replaro")return rpEdit();if(k=="opix")return opEdit();if(k=="oshorts")return osEdit();if(k=="otools")return otEdit();if(k=="apps")return apEdit();if(k=="tahweel")return twEdit();const x=dlItems.find(i=>i._k==k);if(!x){location.hash="#dl";return}
+async function phStats(){const box=$("phStatsBody");if(!box)return;box.style.opacity=".7";box.textContent="جاري التحميل…";
+  const H=TOKEN?{Authorization:"token "+TOKEN}:{},n=v=>Number(v||0).toLocaleString("ar-EG"),site=((phObj&&phObj.site_url)||"https://phones.manostudio.stream").replace(/\/$/,"");
+  try{const r=await fetch(site+"/api/stats",{headers:H,cache:"no-store"});const d=await r.json();if(!r.ok)throw d.error||r.status;
+    const today=new Date().toISOString().slice(0,10),since=k=>new Date(Date.now()-k*864e5).toISOString().slice(0,10);
+    const sum=(kind,from)=>(d.days||[]).filter(x=>x.kind==kind&&x.day>=from).reduce((a,x)=>a+x.n,0);
+    const K=[["visit","زيارات الموقع"],["download","تنزيلات البرنامج"],["app_open","مرات فتح البرنامج"],["app_setup","تثبيت أندرويد"],["checkout","فتح صفحة الدفع"]];
+    const row=([k,t])=>`<tr><td>${t}</td><td>${n(sum(k,today))}</td><td>${n(sum(k,since(6)))}</td><td>${n(sum(k,since(29)))}</td></tr>`;
+    const subs=(d.subs||[]).map(x=>`<span style="margin-inline-end:14px">${esc(x.status)}: <b style="color:#ffd27a">${n(x.n)}</b></span>`).join("")||"<span style='opacity:.6'>لسه ما في مشتركين</span>";
+    box.style.opacity="1";box.innerHTML=`<table class="hx-t" style="width:100%;border-collapse:collapse;font-size:.9rem"><tr style="opacity:.65"><th style="text-align:start">العدّاد</th><th style="text-align:start">اليوم</th><th style="text-align:start">7 أيام</th><th style="text-align:start">30 يوم</th></tr>${K.map(row).join("")}</table><div style="margin-top:12px">💳 الاشتراكات: ${subs}</div>`}
+  catch(e){box.style.opacity="1";box.innerHTML=`<small style="display:block;color:#e0806a">الإحصائيات مش متاحة الحين${e=="forbidden"?" (الحساب مش حساب المالك)":""}.</small>`}}
+function phEdit(){const o=phObj;if(!o){location.hash="#dl";return}const site=o.site_url||"https://phones.manostudio.stream";
+  app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ الداونلود</a><h2>${esc(o.menu_ar||"MANO Phones")}</h2><a class="ghost" href="${esc(site)}" target="_blank" rel="noopener">فتح الموقع ↗</a></div>
+  <p class="hint">برنامج ويندوز بيشغّل لحد 20 موبايل أندرويد، كل موبايل بحساب جوجل. مجاني لموبايلين، و Pro بـ 10$ في الشهر. أي تعديل هنا + نشر = يظهر في قائمة Download خلال دقيقة.</p>
+  <div style="margin:14px 0 18px;padding:16px 18px;border:1px solid #7c5cff66;border-radius:14px;background:linear-gradient(160deg,#120f2a,#07161c)"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><b style="color:#a5b4fc">📊 إحصائيات MANO Phones</b><button type="button" class="ghost" id="phStatsGo" style="padding:4px 14px">تحديث ↻</button></div><div id="phStatsBody" style="opacity:.7">جاري التحميل…</div></div>
+  <div class="mnx"><div class="mnitem" style="padding:16px">
+    <label class="sw" style="font-weight:700"><input type="checkbox" id="phShow" ${o.show!==false?"checked":""}> ظاهر في قائمة Download</label>
+    <div class="two"><label>الاسم في القائمة (عربي)<input id="phAr" value="${esc(o.menu_ar||"")}"></label><label>الاسم في القائمة (English)<input id="phEn" dir="ltr" value="${esc(o.menu_en||"")}"></label></div>
+    <label>رابط الموقع<input id="phUrl" dir="ltr" value="${esc(site)}"></label>
+  </div></div>`;
+  const up=()=>{o.show=$("phShow").checked;o.menu_ar=$("phAr").value.trim();o.menu_en=$("phEn").value.trim();o.site_url=$("phUrl").value.trim()||"https://phones.manostudio.stream";touch()};
+  ["phShow","phAr","phEn","phUrl"].forEach(id=>{$(id).oninput=up;$(id).onchange=up})
+  $("phStatsGo").onclick=phStats;phStats()}
+function dlEdit(k){if(k=="mano")return mnEdit();if(k=="ocaption")return ocEdit();if(k=="horoof")return hfEdit();if(k=="replaro")return rpEdit();if(k=="opix")return opEdit();if(k=="oshorts")return osEdit();if(k=="otools")return otEdit();if(k=="apps")return apEdit();if(k=="phones")return phEdit();if(k=="tahweel")return twEdit();const x=dlItems.find(i=>i._k==k);if(!x){location.hash="#dl";return}
   app.innerHTML=`<div class="head"><a class="ghost" href="#dl">→ كل المشاركات</a><h2>${x.title?esc(x.title):"مشاركة جديدة"}</h2><button class="ghost red" id="delP">حذف المشاركة</button></div>
   <div class="form">
    <label>العنوان<input id="f_title" value="${esc(x.title)}" placeholder="مثلاً: حزمة تأثيرات نصوص عربية"></label>
