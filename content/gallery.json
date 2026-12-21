@@ -5974,6 +5974,30 @@
       "category": "events",
       "title_ar": "مناسبات وحفلات",
       "title_en": "Events & Parties",
+      "w": 1080,
+      "h": 1920,
+      "image": "/images/uploads/s/events/v/mxxej1lf-2.webp",
+      "thumb": "/images/uploads/s/events/v/mxxej1lf-2.webp",
+      "video": "/images/uploads/s/events/v/mxxej1lf-2.mp4",
+      "preview": "/images/uploads/s/events/v/mxxej1lf-2.mp4",
+      "group": 1
+    },
+    {
+      "category": "events",
+      "title_ar": "مناسبات وحفلات",
+      "title_en": "Events & Parties",
+      "w": 720,
+      "h": 1280,
+      "image": "/images/uploads/s/events/v/mxxej1lf-1.webp",
+      "thumb": "/images/uploads/s/events/v/mxxej1lf-1.webp",
+      "video": "/images/uploads/s/events/v/mxxej1lf-1.mp4",
+      "preview": "/images/uploads/s/events/v/mxxej1lf-1.mp4",
+      "group": 1
+    },
+    {
+      "category": "events",
+      "title_ar": "مناسبات وحفلات",
+      "title_en": "Events & Parties",
       "w": 720,
       "h": 1280,
       "image": "/images/uploads/s/events/v/mwqe93b4-1.webp",
@@ -6058,6 +6082,18 @@
       "thumb": "/images/uploads/s/events/v/mxdmqx24-1.webp",
       "video": "/images/uploads/s/events/v/mxdmqx24-1.mp4",
       "preview": "/images/uploads/s/events/v/mxdmqx24-1.mp4",
+      "group": 2
+    },
+    {
+      "category": "events",
+      "title_ar": "مناسبات وحفلات",
+      "title_en": "Events & Parties",
+      "w": 1080,
+      "h": 1920,
+      "image": "/images/uploads/s/events/v/mxxed15o-1.webp",
+      "thumb": "/images/uploads/s/events/v/mxxed15o-1.webp",
+      "video": "/images/uploads/s/events/v/mxxed15o-1.mp4",
+      "preview": "/images/uploads/s/events/v/mxxed15o-1.mp4",
       "group": 2
     },
     {
@@ -6599,30 +6635,6 @@
       "video": "/images/uploads/s/events/v/mw027knb-1.mp4",
       "preview": "/images/uploads/s/events/v/mw027knb-1.mp4",
       "group": 2
-    },
-    {
-      "category": "podcasts-reels",
-      "title_ar": "بودكاست وريلز",
-      "title_en": "Podcasts & Reels",
-      "w": 720,
-      "h": 1280,
-      "image": "/images/uploads/s/podcasts-reels/v/mxxehvao-1.webp",
-      "thumb": "/images/uploads/s/podcasts-reels/v/mxxehvao-1.webp",
-      "video": "/images/uploads/s/podcasts-reels/v/mxxehvao-1.mp4",
-      "preview": "/images/uploads/s/podcasts-reels/v/mxxehvao-1.mp4",
-      "group": 1
-    },
-    {
-      "category": "podcasts-reels",
-      "title_ar": "بودكاست وريلز",
-      "title_en": "Podcasts & Reels",
-      "w": 720,
-      "h": 1280,
-      "image": "/images/uploads/s/podcasts-reels/v/mxxehvao-2.webp",
-      "thumb": "/images/uploads/s/podcasts-reels/v/mxxehvao-2.webp",
-      "video": "/images/uploads/s/podcasts-reels/v/mxxehvao-2.mp4",
-      "preview": "/images/uploads/s/podcasts-reels/v/mxxehvao-2.mp4",
-      "group": 1
     }
   ]
 }
