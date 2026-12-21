@@ -11,6 +11,12 @@
       "name_en": "Dental Imaging"
     },
     {
+      "id": "events",
+      "name_ar": "مناسبات وحفلات",
+      "name_en": "Events & Parties",
+      "order": "mixed"
+    },
+    {
       "id": "realestate",
       "name_ar": "عقارات",
       "name_en": "Real Estate"
@@ -43,12 +49,6 @@
       "order": "photos"
     },
     {
-      "id": "events",
-      "name_ar": "مناسبات وحفلات",
-      "name_en": "Events & Parties",
-      "order": "mixed"
-    },
-    {
       "id": "summer",
       "name_ar": "صيف",
       "name_en": "Summer"
@@ -67,11 +67,6 @@
       "id": "transfers",
       "name_ar": "الانتقالات",
       "name_en": "Transfers"
-    },
-    {
-      "id": "podcasts-reels",
-      "name_ar": "بودكاست وريلز",
-      "name_en": "Podcasts & Reels"
     }
   ]
 }
