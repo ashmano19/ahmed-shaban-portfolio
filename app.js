@@ -157,3 +157,8 @@ function renderLatest(){if(!LTS)LTS=[ltMake("latest",p=>ltSrc(p),{ar:"أحدث �
 (function(){const r=document.documentElement.style,h=document.querySelector(".hl");
  const set=()=>{const d=devicePixelRatio||1,b=d<1.5?.52/d:0,w=h?h.getBoundingClientRect().width:0;r.setProperty("--soft",b?`blur(${b.toFixed(3)}px)`:"none");r.setProperty("--softH",b&&w?`blur(${(b*366/w).toFixed(3)}px)`:"none")};
  addEventListener("resize",set);set()})();
+
+/* لمعة وميل أزرار التواصل مع الماوس */
+(function(){const b=document.getElementById("contactBox");if(!b||!matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches)return;
+ b.addEventListener("pointermove",e=>{const a=e.target.closest("a.ci");if(!a)return;const r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,s=a.style;s.setProperty("--x",x*100+"%");s.setProperty("--y",y*100+"%");s.setProperty("--ry",(x-.5)*22+"deg");s.setProperty("--rx",(.5-y)*22+"deg")});
+ b.addEventListener("pointerout",e=>{const a=e.target.closest("a.ci");if(a&&!a.contains(e.relatedTarget))["--x","--y","--rx","--ry"].forEach(k=>a.style.removeProperty(k))})})();
