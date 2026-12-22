@@ -128,7 +128,7 @@ footer{padding-bottom:84px}
 @keyframes hlFade{from{opacity:0}}
 @keyframes hlShine{0%{opacity:1;transform:translateX(0) skewX(-18deg)}99%{opacity:1;transform:translateX(560px) skewX(-18deg)}100%{opacity:0;transform:translateX(560px) skewX(-18deg)}}
 .nav .logo img{filter:var(--soft,none)}.hl-s,.hl-w{filter:var(--softH,none)}
-.adm{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-6px -14px;color:inherit;border-radius:50%}@media(max-width:700px){.adm{width:36px;margin-inline:-9px}}.adm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.adm:hover,.adm:focus-visible{color:#CEA111}.adm:focus-visible{outline:2px solid #CEA111}
+.adm{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-6px -18px -6px -18px;margin-inline-start:-22px;color:inherit;border-radius:50%}@media(max-width:700px){.adm{width:32px;margin-inline:-13px -10px}}.adm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.adm:hover,.adm:focus-visible{color:#CEA111}.adm:focus-visible{outline:2px solid #CEA111}
 /* أزرار التواصل: زجاج — ضوء دهبي ورا الزرار، حافة بتلمع، ولمعة بتمشي مع الماوس */
 .contact .cicons{position:relative;isolation:isolate;gap:26px;padding:26px 0;perspective:700px}
 .contact .cicons::before{content:"";position:absolute;z-index:-1;inset:-44px 0;margin:auto;width:min(620px,100%);background:radial-gradient(50% 50% at 50% 50%,#e0982b66,#c9822038 38%,#a8661812 68%,transparent);pointer-events:none}
