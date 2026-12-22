@@ -25,7 +25,7 @@ footer{text-align:center;padding:30px;opacity:.5;border-top:1px solid #222}
 .lb img{max-width:calc(100vw - 220px);max-height:84vh;border-radius:6px}@media(max-width:700px){.lb img{max-width:100vw}}.lb p{margin-top:10px}.lb button{position:absolute;cursor:pointer;color:#fff;display:grid;place-items:center;border:1px solid #ffffff26;background:#ffffff12;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .25s,border-color .25s,color .25s,transform .25s;z-index:2}.lb button:hover{background:#CEA111;border-color:#CEA111;color:#111}
 .x{top:18px;inset-inline-end:24px;width:52px;height:52px;border-radius:50%}.x:hover{transform:rotate(90deg)}.ar{top:50%;width:64px;height:160px;border-radius:40px;transform:translateY(-50%)}.ar svg{width:34px;height:34px}.ar.p{left:28px}.ar.p:hover{transform:translateY(-50%) translateX(-4px)}.ar.n{right:28px}.ar.n:hover{transform:translateY(-50%) translateX(4px)}@media(max-width:700px){.ar{width:44px;height:110px;border-radius:30px;background:#0007}.ar.p{left:8px}.ar.n{right:8px}}
 @media(max-width:700px){.hero{max-height:640px}.about{grid-template-columns:1fr}.nav nav{gap:12px;font-size:.9rem}.logo img{height:46px;display:block}}
-.hero-logo img{width:clamp(200px,24vw,320px);height:auto;display:block;margin:0 auto 10px}
+.hero-logo img{width:round(clamp(216px,26vw,366px),2px);height:auto;display:block;margin:0 auto 10px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .card{position:relative;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:#1c1c1c}
 .card img{width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1));transition:transform .5s}.card:hover img{transform:scale(calc(var(--z,1)*1.06))}
@@ -39,7 +39,7 @@ footer{text-align:center;padding:30px;opacity:.5;border-top:1px solid #222}
 
 .hero-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;z-index:0;opacity:.5;transform:perspective(1100px) rotateY(calc(var(--mx)*-5deg)) rotateX(calc(var(--my)*4deg)) translate3d(calc(var(--mx)*-22px),calc(var(--my)*-16px),0) scale(calc(1.1 + var(--z,0)*.05));will-change:transform}
 .hero-in{transform:none}
-.hero-in>*{transform-style:preserve-3d}.hero-logo{transform:translateZ(70px)}#tagline{transform:translateZ(35px)}.hero-in .btn{display:inline-block;transform:translateZ(50px)}
+.hero-in>*{transform-style:preserve-3d}#tagline{transform:translateZ(35px)}.hero-in .btn{display:inline-block;transform:translateZ(50px)}
 .hero-logo img{filter:drop-shadow(0 10px 18px #000a)}
 @media(prefers-reduced-motion:reduce){.hero-bg,.hero-in,.hero-in>*{transform:none!important}}
 
@@ -108,3 +108,9 @@ footer{padding-bottom:84px}
 @media(max-width:1000px){.lt-track{--n:4}}
 @media(max-width:700px){.lt-track{--n:3;--g:10px}.lt-card span{padding:26px 8px 7px;font-size:.8rem}.lt-head h2{font-size:1.35rem}.lt-nav button{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.lt-card video{transition:none}}
+/* اللوجو: مقاسات بالبيكسل الصحيح ومن غير تكبير 3D عشان يفضل حاد */
+.nav{padding:5px round(5%,1px)}.nav .logo img{width:183px;height:94px}
+@media(max-width:700px){.nav{padding-block:10px}.nav .logo img{width:117px;height:60px}}
+@media(max-width:380px){.nav .logo img{width:105px;height:54px}}
+.nav .logo{transition:transform .8s cubic-bezier(.65,0,.25,1)}
+@media(prefers-reduced-motion:reduce){.nav .logo{transition:none}}

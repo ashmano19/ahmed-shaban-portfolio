@@ -143,3 +143,10 @@ function ltMake(id,ok,name){const s=$(id);if(!s)return null;const tr=s.querySele
  return m}
 let LTS;
 function renderLatest(){if(!LTS)LTS=[ltMake("latest",p=>ltSrc(p),{ar:"أحدث الفيديوهات",en:"Latest Videos"}),ltMake("latestPhotos",p=>!p.video&&!p.preview&&p.image,{ar:"أحدث الصور",en:"Latest Photos"})].filter(Boolean);LTS.forEach(m=>m.render())}
+
+/* اللوجو: مع النزول بيمشي لحد ما يقف جنب القائمة، ومع الرجوع لفوق بيرجع مكانه */
+(function(){const g=document.querySelector(".nav .logo"),n=document.querySelector(".nav nav");if(!g||!n)return;let down=false;
+ const place=()=>{const p=g.parentElement.getBoundingClientRect(),a=p.left+g.offsetLeft,b=a+g.offsetWidth,r=n.getBoundingClientRect(),left=a>r.left,gap=(left?a-r.right:r.left-b)-28;
+  g.style.transform=down&&gap>40?`translateX(${Math.round(left?-gap:gap)}px)`:"none"};
+ const onScroll=()=>{const d=down?scrollY>40:scrollY>120;if(d!=down){down=d;place()}};
+ addEventListener("scroll",onScroll,{passive:true});new ResizeObserver(place).observe(n);new ResizeObserver(place).observe(g.parentElement);new MutationObserver(place).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});if(document.fonts)document.fonts.ready.then(place);onScroll()})();
