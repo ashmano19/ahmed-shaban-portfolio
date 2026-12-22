@@ -6599,6 +6599,40 @@
       "video": "/images/uploads/s/events/v/mw027knb-1.mp4",
       "preview": "/images/uploads/s/events/v/mw027knb-1.mp4",
       "group": 2
+    },
+    {
+      "category": "podcasts-reels",
+      "title_ar": "بودكاست وريلز",
+      "title_en": "Podcasts & Reels",
+      "cover": true,
+      "image": "/images/uploads/s/podcasts-reels/cover/cmxyj5i7l.webp",
+      "thumb": "/images/uploads/s/podcasts-reels/cover/t/cmxyj5i7l.webp",
+      "pos": "52% 39%",
+      "group": 0
+    },
+    {
+      "category": "podcasts-reels",
+      "title_ar": "بودكاست وريلز",
+      "title_en": "Podcasts & Reels",
+      "w": 720,
+      "h": 1280,
+      "image": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-1.webp",
+      "thumb": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-1.webp",
+      "video": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-1.mp4",
+      "preview": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-1.mp4",
+      "group": 1
+    },
+    {
+      "category": "podcasts-reels",
+      "title_ar": "بودكاست وريلز",
+      "title_en": "Podcasts & Reels",
+      "w": 720,
+      "h": 1280,
+      "image": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-2.webp",
+      "thumb": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-2.webp",
+      "video": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-2.mp4",
+      "preview": "/images/uploads/s/podcasts-reels/v/mxyj5rn2-2.mp4",
+      "group": 1
     }
   ]
 }
