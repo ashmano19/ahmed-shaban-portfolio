@@ -1,6 +1,6 @@
 (function(){
 const REPO="ashmano19/ahmed-shaban-portfolio",BR="main",API=(window.STUDIO_API||"https://api.github.com")+"/repos/"+REPO;
-const MAX_IMG=2400,MAX_TH=700,MAX_VID=25*1024*1024,VID_OK=24*1024*1024; // Cloudflare Pages: أقصى حجم للملف 25MB
+const MAX_IMG=2400,MAX_TH=1000,MAX_VID=25*1024*1024,VID_OK=24*1024*1024; // Cloudflare Pages: أقصى حجم للملف 25MB
 const C=window.StudioCore,$=id=>document.getElementById(id),app=$("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let TOKEN="",base="",cats=[],origCatsDoc={},origCatIds="",st=null,orig=[],cur=null,dirty=false,busy=false;

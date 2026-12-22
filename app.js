@@ -20,7 +20,7 @@ if(!cc)cat=null;$("back").hidden=!cat;$("back").textContent=t.back;$("gTitle").t
 $("cards").innerHTML=cat?"":D.c.map(c=>{const ps=D.g.filter(p=>p.category==c.id);if(!ps.length)return"";const cv=ps.find(p=>p.cover)||ps[0];const it=ps.filter(p=>!p.cover),nv=it.filter(p=>p.video).length,np=it.length-nv;const cp=/^\d{1,3}% \d{1,3}%$/.test(cv.pos||"")?cv.pos:"50% 50%",cz=Math.min(3,Math.max(1,+cv.zoom||1)),cs=cv.size=="wide"||cv.size=="big"?" "+cv.size:"";return `<a class="card${cs}" href="#/category/${c.id}"><img loading="lazy" src="${cv.thumb||cv.image}" alt="" style="object-position:${cp};object-fit:${cv.fit=="contain"?"contain":"cover"};--z:${cz};transform-origin:${cp}"><div><b>${c["name_"+L]}</b><span>${[np?np+" "+t.photos:"",nv?nv+" "+t.videos:""].filter(Boolean).join(" · ")}</span></div></a>`}).join("");
 list=cat?D.g.filter(p=>p.category==cat&&!p.cover):D.f;const visitorOrder=cat?mediaOrderPreference(cat):"",effectiveOrder=visitorOrder||(cc&&cc.order)||"videos",mx=cat&&effectiveOrder=="mixed";if(cat&&!mx){const pf=effectiveOrder=="photos";list=pf?[...list.filter(p=>!p.video),...list.filter(p=>p.video)]:[...list.filter(p=>p.video),...list.filter(p=>!p.video)]}$("grid").classList.toggle("feat",!cat);$("grid").classList.remove("reels");$("grid").classList.add("just");
 const AR=p=>p.w&&p.h?p.w/p.h:(p.video?.5625:.8),JF='<i class="jf"></i>';
-$("grid").innerHTML=list.map((p,i)=>((h=>h?(i?JF:"")+h:"")(cat&&!mx&&(i==0||!!list[i-1].video!=!!p.video)?`<h3 class="gsub">${p.video?"VIDEO":"PHOTO"}</h3>`:(cat&&i>0&&p.group!=null&&list[i-1].group!=null&&p.group!=list[i-1].group?`<hr class="gdiv">`:"")))+`<figure data-i="${i}"${p.video?' class="vid"':""} style="--ar:${AR(p).toFixed(4)}">${p.video&&p.preview?`<video muted loop playsinline autoplay preload="none" poster="${p.thumb||p.image}" data-src="${p.preview}"></video>`:`<img loading="lazy" decoding="async" src="${p.thumb||p.image}" alt="${p["title_"+L]||""}">`}<figcaption>${p["title_"+L]||""}</figcaption></figure>`).join("")+JF;
+$("grid").innerHTML=list.map((p,i)=>((h=>h?(i?JF:"")+h:"")(cat&&!mx&&(i==0||!!list[i-1].video!=!!p.video)?`<h3 class="gsub">${p.video?"VIDEO":"PHOTO"}</h3>`:(cat&&i>0&&p.group!=null&&list[i-1].group!=null&&p.group!=list[i-1].group?`<hr class="gdiv">`:"")))+`<figure data-i="${i}"${p.video?' class="vid"':""} style="--ar:${AR(p).toFixed(4)}">${p.video&&p.preview?`<video muted loop playsinline autoplay preload="none" poster="${p.thumb||p.image}" data-src="${esc(ltMini(p))}"></video>`:`<img loading="lazy" decoding="async" src="${p.thumb||p.image}" alt="${p["title_"+L]||""}">`}<figcaption>${p["title_"+L]||""}</figcaption></figure>`).join("")+JF;
 // لو صورة لسه بتتنشر (أو النت قطع) نعيد تحميلها تلقائيًا بدل ما تفضل فاضية
 $("grid").querySelectorAll("img").forEach(im=>{let n=0;const base=im.getAttribute("src");im.addEventListener("error",()=>{if(++n>6)return;setTimeout(()=>{im.src=base+(base.includes("?")?"&":"?")+"r="+Date.now()},n*4000)})});
 $("grid").querySelectorAll("figure").forEach(f=>{const p=list[+f.dataset.i];if(p.w&&p.h)return;const fix=(w,h)=>{if(w&&h)f.style.setProperty("--ar",(w/h).toFixed(4))};
@@ -101,39 +101,53 @@ const ltSrc=p=>p.preview||(/\.(mp4|webm|mov)(\?|$)/i.test(p.video||"")?p.video:"
 /* نسخ خفيفة بطول الفيديو كامل في images/carousel لو موجودة، غير كده نسخة الاستوديو (mini) أو الأصلي */
 const ltMini=p=>{const f=ltSrc(p).split("?")[0].split("/").pop();return D.cl.has(f.replace(/\.\w+$/,""))?"/images/carousel/"+f+"?v=3":p.mini||ltSrc(p)};
 const ltAr=p=>p.w&&p.h?p.w/p.h:D.clAr[p.image]||0;
-/* الاختيار: الأحدث من كل ألبوم + صور متنوعة من آخر 20. الترتيب عشوائي كل فتحة، والألبوم الواحد متباعد على قد ما ينفع (حتى عند اللفة) */
-function ltPick(ok){const per=3,max=24,rnd=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* كل الأعمال من كل الألبومات من غير حد. البداية: 3 لفّات فيها كل ألبوم مرة (الأحدث الأول)، وبعدها الباقي مخلوط ومفيش اتنين من نفس الألبوم ورا بعض (حتى عند اللفة) */
+function ltPick(ok){const per=3,rnd=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  const by={},ids=new Set(D.c.map(c=>c.id));D.g.forEach((p,i)=>{if(!p.cover&&ok(p)&&ids.has(p.category))(by[p.category]=by[p.category]||[]).push({p,i,t:ltTime(p)})});
- const groups=Object.values(by).map(a=>{a.sort((x,y)=>y.t-x.t||x.i-y.i);const rest=a.slice(1,20);return[a[0],...(a[0].p.video?rest:rnd(rest))].slice(0,per).map(x=>x.p)});
- let best=[],top=-1;for(let k=0;k<150;k++){const out=[];for(let r=0;r<per;r++)out.push(...rnd(groups.filter(g=>g[r])).map(g=>g[r]));out.length=Math.min(out.length,max);
-  let gap=out.length;out.forEach((p,i)=>{for(let d=1;d<gap;d++)if(out[(i+d)%out.length].category==p.category){gap=d;break}});
-  if(gap>top){top=gap;best=out}}
+ const groups=Object.values(by).map(a=>{a.sort((x,y)=>y.t-x.t||x.i-y.i);const rest=a.slice(1,20),v=[a[0],...(a[0].p.video?rest:rnd(rest))].slice(0,per),s=new Set(v);return{c:a[0].p.category,v:v.map(x=>x.p),left:rnd(a.filter(x=>!s.has(x)).map(x=>x.p))}});
+ let best=[],top=-1;for(let k=0;k<150;k++){const out=[];for(let r=0;r<per;r++)out.push(...rnd(groups.filter(g=>g.v[r])).map(g=>g.v[r]));
+  let gap=out.length;out.forEach((p,i)=>{for(let d=1;d<gap&&i+d<out.length;d++)if(out[i+d].category==p.category){gap=d;break}});if(gap>top){top=gap;best=out}}
+ /* توزيع متساوي: كل ألبوم متفرّق على طول الشريط بنسبة عدد أعماله */
+ const at={},N=groups.reduce((s,g)=>s+g.left.length,0);best.forEach((p,i)=>at[p.category]=i);groups.forEach(g=>{g.n=g.left.length;g.u=Math.random();g.k=0});const due=g=>(g.k+g.u)/g.n;
+ for(let q=0;q<N;q++){const a=groups.filter(g=>g.left.length),far=d=>a.filter(g=>best.length-(at[g.c]??-9)>d),c=[far(2).concat(far(1).filter(g=>due(g)<q/N)),far(1),a].find(x=>x.length),g=c.reduce((x,y)=>due(y)<due(x)?y:x);at[g.c]=best.length;g.k++;best.push(g.left.pop())}
+ /* لو فضل اتنين جنب بعض: ننقل واحد لمكان بعيد عن نوعه */
+ for(let i=best.length-1;i>24;i--){const c=best[i].category;if(best[i-1].category!=c)continue;for(let j=i-2;j>24;j--)if(best[j].category!=c&&best[j-1].category!=c){best.splice(j,0,...best.splice(i,1));i++;break}}
+ for(let i=best.length-1,j=i-1;i>1&&best[i].category==best[0].category&&j>0;j--)if(best[j].category!=best[0].category&&best[j].category!=best[i-1].category&&best[j-1].category!=best[i].category&&best[j+1].category!=best[i].category){[best[i],best[j]]=[best[j],best[i]];break}
  return best}
 const ltCalm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,ltBusy=()=>$("lb").classList.contains("show");
 function ltMake(id,ok,name){const s=$(id);if(!s)return null;const tr=s.querySelector(".lt-track"),[prev,next]=s.querySelectorAll(".lt-nav button"),dir=()=>document.documentElement.dir=="rtl"?1:-1;
- const m={items:[],key:"",x:0,push:0,v:0,vis:false,on:false,last:0,drag:null,moved:false,hold:0},seen=new Set(),at={};let io;
+ const m={items:[],key:"",x:0,push:0,v:0,vis:false,on:false,last:0,drag:null,moved:false,hold:0,pos:[],w:[],W:1,h:0},at={},cards=new Map();let row=null,mk=null;
+ /* الكروت الظاهرة بس (وشوية حواليها) هي اللي موجودة في الصفحة، فالعدد مهما كبر الموقع خفيف */
+ const size=()=>{const cs=getComputedStyle(tr),h=tr.clientHeight,g=parseFloat(cs.getPropertyValue("--g"))||18;const i=first(),off=m.h?(m.x-m.pos[i])/(m.w[i]+g):0;m.h=h;let x=0;m.items.forEach((p,k)=>{m.pos[k]=x;m.w[k]=Math.round(h*(m.ar[k]||ltAr(p)||(p.video?.5625:.75)));x+=m.w[k]+g});m.W=x||1;m.x=m.pos[i]+off*(m.w[i]+g)||0;cards.forEach((c,k)=>c.style.width=m.w[k]+"px")};
+ const first=()=>{let a=0,b=m.pos.length-1;while(a<b){const c=(a+b+1)>>1;m.pos[c]<=m.x?a=c:b=c-1}return a};
+ const lay=()=>{if(!row||!m.items.length)return;const n=m.items.length,V=tr.clientWidth,keep=new Set(),put=(k,o)=>{if(keep.has(k))return;keep.add(k);let c=cards.get(k);if(!c){c=mk(k);cards.set(k,c);row.append(c)}if(c._o!==o){c._o=o;c.style.insetInlineStart=o+"px"}c._in=o+m.w[k]>m.x+20&&o<m.x+V-20};
+  let i=first(),o=m.pos[i],k=i;const B=Math.min(V,900);for(let c=0;c<n&&o<m.x+V+B;c++){put(k,o);o+=m.w[k]+(k+1<n?m.pos[k+1]-m.pos[k]-m.w[k]:m.W-m.pos[k]-m.w[k]);k=(k+1)%n}
+  k=i;o=m.pos[i];for(let c=0;c<n&&o>m.x-B;c++){k=(k-1+n)%n;o-=k+1<n?m.pos[k+1]-m.pos[k]:m.W-m.pos[k];put(k,o)}
+  let ch=false;cards.forEach((c,k)=>{if(!keep.has(k)){const v=c.querySelector("video");if(v&&v.src){v.pause();v.ontimeupdate=null;v.removeAttribute("src");v.load()}c.remove();cards.delete(k);ch=true}else if(c._was!==c._in){c._was=c._in;ch=true}});
+  row.style.transform=`translate3d(${(m.x*dir()).toFixed(2)}px,0,0)`;if(ch)sync()};
  /* الفيديوهات شغالة لوحدها ومن غير صوت، بس اللي ظاهر منها على الشاشة عشان النت والبطارية */
- const sync=()=>{const off=document.hidden||s.hidden||ltBusy()||ltCalm();tr.querySelectorAll("video").forEach(v=>{if(off||!seen.has(v)){if(!v.paused)v.pause();return}
-  v.muted=true;if(!v.src){v.onplaying=()=>v.classList.add("on");/* النسخة التانية من الكارت تكمّل من نفس الثانية */const n=v.closest(".lt-card").dataset.n;v.ontimeupdate=()=>{if(!v.paused)at[n]=v.currentTime};v.onloadedmetadata=()=>{if(at[n]>1&&at[n]<v.duration)v.currentTime=at[n]};v.src=v.dataset.src}if(v.paused){const t=at[v.closest(".lt-card").dataset.n];if(v.readyState&&t>=0&&Math.abs(v.currentTime-t)>1)v.currentTime=t;const r=v.play();if(r)r.catch(()=>{})}})};
- const watch=()=>{if(io)io.disconnect();seen.clear();io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));sync()},{threshold:.15});tr.querySelectorAll("video").forEach(v=>io.observe(v))};
+ const sync=()=>{const off=document.hidden||s.hidden||!m.vis||ltBusy()||ltCalm();cards.forEach((c,k)=>{const v=c.querySelector("video");if(!v)return;if(off||!c._in){if(!v.paused)v.pause();return}
+  v.muted=true;if(!v.src){v.onplaying=()=>v.classList.add("on");v.ontimeupdate=()=>{if(!v.paused)at[k]=v.currentTime};v.onloadedmetadata=()=>{if(at[k]>1&&at[k]<v.duration)v.currentTime=at[k]};v.src=v.dataset.src}if(v.paused){const r=v.play();if(r)r.catch(()=>{})}})};
  /* حركة مستمرة: بتبطّأ تحت الماوس، والسحب بالإيد والأسهم شغالين في نفس الوقت */
- const frame=now=>{const row=tr.firstElementChild;if(!row||s.hidden||!m.vis||document.hidden){m.on=false;return}
-  const dt=Math.min(.05,(now-m.last)/1000||0);m.last=now;const W=Math.abs(row.children[m.items.length].offsetLeft-row.children[0].offsetLeft)||1;
+ const frame=now=>{if(!row||!m.h||s.hidden||!m.vis||document.hidden){m.on=false;return}
+  const dt=Math.min(.05,(now-m.last)/1000||0);m.last=now;const W=m.W;
   const still=m.drag||now<m.hold||ltBusy()||tr.querySelector(":focus-visible")||ltCalm(),goal=still?0:s.matches(":hover")&&matchMedia("(hover:hover)").matches?24:72;
   m.v+=(goal-m.v)*Math.min(1,dt*5);const p=m.push*(1-Math.exp(-dt*7));m.push-=p;m.x=((m.x+m.v*dt+p)%W+W)%W;
-  row.style.transform=`translate3d(${(m.x*dir()).toFixed(2)}px,0,0)`;requestAnimationFrame(frame)};
+  lay();requestAnimationFrame(frame)};
  const run=()=>{if(m.on||!m.vis)return;m.on=true;m.last=performance.now();requestAnimationFrame(frame)};
  m.sync=sync;
- m.render=()=>{const ar=L=="ar";s.hidden=/^#\/category\//.test(location.hash);if(!m.items.length)m.items=ltPick(ok);if(!m.items.length)s.hidden=true;if(s.hidden)return;
+ m.render=()=>{const ar=L=="ar";s.hidden=/^#\/category\//.test(location.hash);if(!m.items.length){m.items=ltPick(ok);m.ar=[]}if(!m.items.length)s.hidden=true;if(s.hidden)return;
   s.querySelector("h2").textContent=name[L]||name.ar;prev.setAttribute("aria-label",ar?"السابق":"Previous");next.setAttribute("aria-label",ar?"التالي":"Next");
   if(m.key!=L){m.key=L;const nm=id=>(D.c.find(c=>c.id==id)||{})["name_"+L]||"";
-   /* نسختين ورا بعض عشان اللفة تكمّل من غير ما تقطع */
-   tr.innerHTML='<div class="lt-row">'+[0,1].map(k=>m.items.map((p,i)=>`<button type="button" class="lt-card" data-n="${i}"${k?' tabindex="-1" aria-hidden="true"':""} style="--ar:${(ltAr(p)||(p.video?.5625:.75)).toFixed(4)}" aria-label="${esc(nm(p.category))}${p.video?" — "+T[L].videos:""}"><img loading="lazy" decoding="async" draggable="false" src="${esc(p.thumb||p.image)}" alt="">${p.video?`<video muted loop playsinline preload="none" data-src="${esc(ltMini(p))}"></video>`:""}<span>${esc(nm(p.category))}</span></button>`).join("")).join("")+"</div>";
-   tr.querySelectorAll(".lt-card").forEach(c=>{const n=+c.dataset.n,im=c.querySelector("img");
-    if(!ltAr(m.items[n])){const fix=()=>{if(im.naturalWidth)tr.querySelectorAll(`[data-n="${n}"]`).forEach(x=>x.style.setProperty("--ar",(im.naturalWidth/im.naturalHeight).toFixed(4)))};im.complete?fix():im.addEventListener("load",fix,{once:true})}
-    c.onclick=()=>{if(!m.moved)location.hash="#/category/"+encodeURIComponent(m.items[n].category)}});watch();m.x=m.push=0}
+   tr.innerHTML='<div class="lt-row"></div>';row=tr.firstElementChild;cards.clear();
+   mk=n=>{const p=m.items[n],c=document.createElement("button");c.type="button";c.className="lt-card";c.tabIndex=-1;c.style.width=m.w[n]+"px";c.setAttribute("aria-label",nm(p.category)+(p.video?" — "+T[L].videos:""));
+    c.innerHTML=`<img decoding="async" draggable="false" src="${esc(p.thumb||p.image)}" alt="">${p.video?`<video muted loop playsinline preload="none" data-src="${esc(ltMini(p))}"></video>`:""}<span>${esc(nm(p.category))}</span>`;
+    if(!m.ar[n]&&!ltAr(p)){const im=c.firstChild;im.addEventListener("load",()=>{if(im.naturalWidth){m.ar[n]=im.naturalWidth/im.naturalHeight;size();lay()}},{once:true})}
+    c.onclick=()=>{if(!m.moved)location.hash="#/category/"+encodeURIComponent(p.category)};return c};
+   m.x=m.push=0;m.h=0}
+  if(tr.clientHeight&&tr.clientHeight!=m.h)size();lay();
   run()};
- new IntersectionObserver(es=>{m.vis=es[es.length-1].isIntersecting;run()},{rootMargin:"100px"}).observe(s);document.addEventListener("visibilitychange",()=>{sync();run()});new MutationObserver(sync).observe($("lb"),{attributes:true,attributeFilter:["class"]});
+ new ResizeObserver(()=>{if(row&&tr.clientHeight&&!s.hidden){size();lay()}}).observe(tr);new IntersectionObserver(es=>{m.vis=es[es.length-1].isIntersecting;sync();run()},{rootMargin:"100px"}).observe(s);document.addEventListener("visibilitychange",()=>{sync();run()});new MutationObserver(sync).observe($("lb"),{attributes:true,attributeFilter:["class"]});
  const go=d=>{m.push+=d*tr.clientWidth*.8;m.hold=performance.now()+1200};
  next.onclick=()=>go(-dir());prev.onclick=()=>go(dir());
  tr.addEventListener("pointerdown",e=>{if(e.button)return;m.drag={id:e.pointerId,x:e.clientX,t:e.timeStamp,v:0};m.moved=false;m.push=0});
@@ -141,7 +155,6 @@ function ltMake(id,ok,name){const s=$(id);if(!s)return null;const tr=s.querySele
  const up=e=>{const d=m.drag;if(!d||d.id!=e.pointerId)return;m.drag=null;if(m.moved&&e.timeStamp-d.t<80)m.push=d.v*260*dir();m.hold=performance.now()+800;setTimeout(()=>m.moved=false,0)};addEventListener("pointerup",up);addEventListener("pointercancel",up);
  tr.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();m.x-=e.deltaX*dir();m.hold=performance.now()+600},{passive:false});
  tr.addEventListener("dragstart",e=>e.preventDefault());
- tr.addEventListener("focusin",e=>{const c=e.target.closest(".lt-card");if(c&&c.matches(":focus-visible")){const r=c.getBoundingClientRect(),b=tr.getBoundingClientRect();if(r.left<b.left||r.right>b.right)m.push=dir()>0?b.right-r.right:r.left-b.left}});
  tr.addEventListener("keydown",e=>{if(ltBusy()||e.key!="ArrowLeft"&&e.key!="ArrowRight")return;e.preventDefault();(e.key=="ArrowLeft"?prev:next).click()});
  return m}
 let LTS;
