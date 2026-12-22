@@ -17,6 +17,11 @@
       "order": "mixed"
     },
     {
+      "id": "podcasts-reels",
+      "name_ar": "بودكاست وريلز",
+      "name_en": "Podcasts & Reels"
+    },
+    {
       "id": "realestate",
       "name_ar": "عقارات",
       "name_en": "Real Estate"
@@ -67,11 +72,6 @@
       "id": "transfers",
       "name_ar": "الانتقالات",
       "name_en": "Transfers"
-    },
-    {
-      "id": "podcasts-reels",
-      "name_ar": "بودكاست وريلز",
-      "name_en": "Podcasts & Reels"
     }
   ]
 }
