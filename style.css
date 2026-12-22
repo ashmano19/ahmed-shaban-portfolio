@@ -128,3 +128,4 @@ footer{padding-bottom:84px}
 @keyframes hlFade{from{opacity:0}}
 @keyframes hlShine{0%{opacity:1;transform:translateX(0) skewX(-18deg)}99%{opacity:1;transform:translateX(560px) skewX(-18deg)}100%{opacity:0;transform:translateX(560px) skewX(-18deg)}}
 .nav .logo img{filter:var(--soft,none)}.hl-s,.hl-w{filter:var(--softH,none)}
+.adm{display:inline-grid;place-items:center;width:44px;height:44px;margin-inline-start:6px;vertical-align:middle;color:inherit;border-radius:50%}.adm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}.adm:hover,.adm:focus-visible{color:#CEA111}.adm:focus-visible{outline:2px solid #CEA111}

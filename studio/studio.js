@@ -20,14 +20,25 @@ async function gh(path,opt={}){const r=await fetch(path.startsWith("http")?path:
 // ---------- الدخول (نفس نافذة GitHub بتاعة /admin) ----------
 function savedToken(){if(localStorage.studioToken)return localStorage.studioToken;try{const u=JSON.parse(localStorage["decap-cms-user"]||"null");if(u&&u.token)return u.token}catch(_){}return ""}
 function loginView(msg){$("out").hidden=true;$("bar").hidden=true;$("tabs").hidden=true;
-  app.innerHTML=`<div class="login"><img src="/images/logo.svg" alt=""><h2>أهلاً يا أحمد 👋</h2><p>${msg||"ادخل بحساب GitHub عشان تضيف صورك وفيديوهاتك وترتبها."}</p><button class="gold" id="lg">دخول بحساب GitHub</button></div>`;
-  $("lg").onclick=login}
+  let em="";try{em=localStorage.studioEmail||""}catch(_){}let id="";
+  app.innerHTML=`<div class="login"><img src="/images/logo.svg" alt=""><h2>أهلاً يا أحمد 👋</h2><p>${msg||"ادخل بإيميل الأدمن، وهيوصلك عليه كود."}</p>
+   <form id="lgE"><input id="lgM" type="email" dir="ltr" autocomplete="email" required placeholder="email@example.com" aria-label="إيميل الأدمن" value="${esc(em)}"><button class="gold" id="lgS">ابعت الكود</button></form>
+   <form id="lgC" hidden><p id="lgT"></p><input id="lgK" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="الكود" aria-label="كود الدخول"><button class="gold" id="lgV">دخول</button><button type="button" class="lnk" id="lgB">تغيير الإيميل أو إعادة إرسال الكود</button></form>
+   <p id="lgErr" class="lgerr" role="alert"></p><button type="button" class="lnk" id="lg">دخول بحساب GitHub (احتياطي)</button></div>`;
+  $("lg").onclick=login;const er=t=>{$("lgErr").textContent=t||""};
+  const call=async b=>{const r=await fetch("/api/studio-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"failed");return d};
+  const why=e=>({too_many:"طلبت أكواد كتير. استنى شوية وجرب تاني.",bad_code:"الكود غلط. اتأكد منه وجرب تاني.",expired:"الكود انتهى. اطلب كود جديد.",bad_email:"الإيميل مكتوب غلط.",send_failed:"ما قدرناش نبعت الكود. جرب تاني بعد دقيقة.",relink:"محتاج تدخل بحساب GitHub مرة واحدة من الزر اللي تحت، وبعدها الإيميل هيشتغل."})[e.message]||"حصلت مشكلة. جرب تاني.";
+  $("lgE").onsubmit=async e=>{e.preventDefault();er();em=$("lgM").value.trim();$("lgS").disabled=true;try{id=(await call({step:"send",email:em})).id;$("lgE").hidden=true;$("lgC").hidden=false;$("lgT").textContent="لو ده إيميل الأدمن، الكود وصل عليه دلوقتي. بص في الرسائل غير المرغوبة لو مش لاقيه.";$("lgK").value="";$("lgK").focus()}catch(x){er(why(x))}finally{if($("lgS"))$("lgS").disabled=false}};
+  $("lgB").onclick=()=>{er();$("lgC").hidden=true;$("lgE").hidden=false;$("lgM").focus()};
+  $("lgC").onsubmit=async e=>{e.preventDefault();er();$("lgV").disabled=true;try{const d=await call({step:"verify",email:em,id,code:$("lgK").value});TOKEN=d.token;try{localStorage.studioToken=TOKEN;localStorage.studioEmail=em;localStorage.studioLinked="1"}catch(_){}start()}catch(x){er(why(x));if($("lgV"))$("lgV").disabled=false}}}
+// بعد الدخول بـ GitHub: نربط الدخول بالإيميل (المفتاح بيتحفظ مشفّر على السيرفر) مرة واحدة لكل مفتاح
+async function linkEmail(){try{if(!TOKEN||localStorage.studioLinked)return;const r=await fetch("/api/studio-login",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"token "+TOKEN},body:'{"step":"link"}'});if(r.ok){localStorage.studioLinked="1";toast("الدخول بإيميل الأدمن اتفعّل ✓")}}catch(_){}}
 function login(){const w=window.open("/auth?provider=github&scope=repo,user","gh-login","width=600,height=720");
   if(!w){toast("المتصفح منع النافذة، اسمح بالنوافذ المنبثقة وجرب تاني",1);return}
   function onMsg(e){if(e.origin!==location.origin)return;const d=e.data;if(typeof d!="string")return;
     if(d==="authorizing:github"){w.postMessage(d,e.origin);return}
     if(d.startsWith("authorization:github:success:")){window.removeEventListener("message",onMsg);try{TOKEN=JSON.parse(d.slice(29)).token}catch(_){}
-      if(TOKEN){localStorage.studioToken=TOKEN;start()}}
+      if(TOKEN){localStorage.studioToken=TOKEN;localStorage.removeItem("studioLinked");start()}}
     else if(d.startsWith("authorization:github:error:")){window.removeEventListener("message",onMsg);toast("الدخول ما نجحش، جرب تاني",1)}}
   window.addEventListener("message",onMsg)}
 $("out").onclick=()=>{if(dirty&&!confirm("في تعديلات ما اتنشرتش، تخرج برضه؟"))return;localStorage.removeItem("studioToken");localStorage.removeItem("decap-cms-user");TOKEN="";dirty=false;loginView()};
@@ -42,7 +53,7 @@ async function start(){app.innerHTML=`<p class="empty">جاري تحميل ال�
     dlDocs.dl=dl;navItems=((nv&&nv.items)||NAVD).map(x=>Object.assign({},x,{_k:key()}));
     dlItems=(dl.items||[]).map(x=>Object.assign({},x,{_k:key()}));dlOrig=JSON.parse(JSON.stringify(dl.items||[]));setObj=se;conObj=co;docs0=siteDocs();if(!nv)docs0["content/nav.json"]="";
     orig=JSON.parse(g).photos||[];origCatsDoc=JSON.parse(c);cats=origCatsDoc.categories||[];origCatIds=JSON.stringify(cats);st=C.load(orig,cats);galBase=JSON.stringify(C.build(C.load(orig,cats),cats));
-    $("out").hidden=false;$("bar").hidden=false;$("tabs").hidden=false;setDirty(false);route()}
+    $("out").hidden=false;$("bar").hidden=false;$("tabs").hidden=false;setDirty(false);route();linkEmail()}
   catch(e){if(e.status==401){localStorage.removeItem("studioToken");localStorage.removeItem("decap-cms-user");loginView("انتهت الجلسة، ادخل تاني.")}else{app.innerHTML=`<p class="empty">حصلت مشكلة في التحميل (${esc(e.message)}). حدّث الصفحة.</p>`}}}
 
 function setDirty(v){dirty=v;const n=countNew();$("pub").disabled=!v||busy;
