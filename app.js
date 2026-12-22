@@ -114,7 +114,7 @@ function renderLatest(){const s=$("latest"),tr=$("ltTrack");if(!s)return;const a
  ltStart()}
 /* الفيديوهات شغالة لوحدها ومن غير صوت، بس اللي ظاهر منها على الشاشة عشان النت والبطارية */
 /* نسخ خفيفة (8 ثواني) في images/carousel لو موجودة، غير كده الأصلي وبيتكرر أول 8 ثواني بس */
-const ltMini=p=>{const f=ltSrc(p).split("?")[0].split("/").pop();return D.cl.has(f.replace(/\.\w+$/,""))?"/images/carousel/"+f:ltSrc(p)};
+const ltMini=p=>{if(p.mini)return p.mini;const f=ltSrc(p).split("?")[0].split("/").pop();return D.cl.has(f.replace(/\.\w+$/,""))?"/images/carousel/"+f:ltSrc(p)};
 let ltIO;const ltSeen=new Set();
 function ltSync(){const off=document.hidden||$("latest").hidden||$("lb").classList.contains("show")||matchMedia("(prefers-reduced-motion: reduce)").matches;
  $("ltTrack").querySelectorAll("video").forEach(v=>{if(off||!ltSeen.has(v)){if(!v.paused)v.pause();return}

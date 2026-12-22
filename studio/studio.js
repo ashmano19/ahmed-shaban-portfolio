@@ -248,7 +248,7 @@ function coverUpload(cid){if(busy)return;choose("image/*",false,async fs=>{const
     setDirty(true);toast("اتغيّر غلاف «"+c.name_ar+"» — دوس نشر");route()}catch(e){toast("ما قدرتش أقرا الصورة دي",1)}})}
 function posterUpload(o){if(busy)return;choose("image/*",false,async fs=>{const f=fs[0];if(!f)return;
   try{const im=await decode(f),p=await enc(canvasOf(im.el,im.w,im.h,720),.8),pp=`images/uploads/s/${cur}/v/p${Date.now().toString(36)}.${p.ext}`;
-    o.image="/"+pp;o.thumb="/"+pp;o._url=URL.createObjectURL(p.blob);o._new=1;o._files=(o._files||[]).filter(x=>"/"+x.path==o.video).concat([{path:pp,blob:p.blob}]);
+    o.image="/"+pp;o.thumb="/"+pp;o._url=URL.createObjectURL(p.blob);o._new=1;o._files=(o._files||[]).filter(x=>"/"+x.path==o.video||"/"+x.path==o.mini).concat([{path:pp,blob:p.blob}]);
     setDirty(true);toast("اتغيّر غلاف الفيديو — دوس نشر");catView()}catch(e){toast("ما قدرتش أقرا الصورة دي",1)}})}
 function bulk(a,arg){const b=st.by[cur],ks=["videos","photos"];
   if(a=="all"){ks.forEach(k=>b[k].forEach(o=>SEL.add(o._id)));return selUpd()}
@@ -321,7 +321,7 @@ async function addFiles(files,tgt){tgt=tgt||{mode:S.up};const cid=tgt.cid||cur,c
           fr=await frame(vf)}
         const p=await enc(canvasOf(fr.el,fr.w,fr.h,720),.8);
         const vp=`${dir}/v/${name}.${ext}`,pp=`${dir}/v/${name}.${p.ext}`;
-        Object.assign(o,{w:fr.w,h:fr.h,image:"/"+pp,thumb:"/"+pp,video:"/"+vp,preview:"/"+vp,_url:URL.createObjectURL(p.blob),_files:[{path:vp,blob:vf},{path:pp,blob:p.blob}]});added.videos.push(o);seq.push(o)}
+        Object.assign(o,{w:fr.w,h:fr.h,image:"/"+pp,thumb:"/"+pp,video:"/"+vp,preview:"/"+vp,_url:URL.createObjectURL(p.blob),_files:[{path:vp,blob:vf},{path:pp,blob:p.blob}]});const mb=await mini(vf);if(cancelled)continue;if(mb){const mp=`${dir}/v/${name}-m.mp4`;o.mini="/"+mp;o._files.push({path:mp,blob:mb})}added.videos.push(o);seq.push(o)}
       else{const im=await decode(f),big=await enc(canvasOf(im.el,im.w,im.h,MAX_IMG),.85),th=await enc(canvasOf(im.el,im.w,im.h,MAX_TH),.78);
         const ip=`${dir}/${name}.${big.ext}`,tp=`${dir}/t/${name}.${th.ext}`;
         Object.assign(o,{w:im.w,h:im.h,image:"/"+ip,thumb:"/"+tp,_url:URL.createObjectURL(th.blob),_files:[{path:ip,blob:big.blob},{path:tp,blob:th.blob}]});added.photos.push(o);seq.push(o)}}
@@ -347,8 +347,10 @@ async function addFiles(files,tgt){tgt=tgt||{mode:S.up};const cid=tgt.cid||cur,c
 // ضغط/تحويل الفيديو لـ mp4 أقل من 24MB (ffmpeg.wasm بيتحمل بس لما نحتاجه)
 let vmod=null;
 let fmod=null,vctl={};
+// نسخة الكاروسيل الخفيفة — لو ما نفعتش الفيديو بيترفع عادي من غيرها
+async function mini(vf){vpSet("بعمل نسخة خفيفة للكاروسيل…");let t;try{if(!fmod)fmod=import("/studio/fast.js?v=18");const m=await fmod,b=await Promise.race([m.miniClip(vf,vctl),new Promise((_,rej)=>t=setTimeout(()=>{if(vctl.cancel)vctl.cancel().catch?.(()=>{});rej(new Error("timeout"))},90000))]);return b.size>1000&&b.size<vf.size?b:null}catch(e){console.warn("mini",e);return null}finally{clearTimeout(t);vctl={}}}
 async function squeeze(f,i,n,cnt){const tag=n>1?` ${i+1} من ${n}`:"";vpSet(`بضغط الفيديو${tag}…`,cnt,0);
-  try{if(!fmod)fmod=import("/studio/fast.js?v=17");const fm=await fmod;vpStart=Date.now();
+  try{if(!fmod)fmod=import("/studio/fast.js?v=18");const fm=await fmod;vpStart=Date.now();
     return await fm.fastCompress(f,(p,pass)=>{const t=`بضغط الفيديو${tag}… ${Math.round(p*100)}%`+(pass>1?" (محاولة أصغر)":"");$("bmsg").textContent=t;showProg((i+p)/n);vpSet(t,null,p)},vctl)}
   catch(e){vctl={};if(cancelled)throw e;if(e&&e.message=="toobig")throw e;console.warn("fast compress → ffmpeg",e)}
   vpSet("بحمّل أداة الضغط الاحتياطية (أبطأ)…",cnt,0);

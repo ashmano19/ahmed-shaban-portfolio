@@ -29,7 +29,7 @@ function build(st,cats){
 function counts(b){if(!b)return {p:0,v:0};const a=[...b.videos,...b.photos],v=a.filter(isVid).length;return {p:a.length-v,v}}
 // الملفات القديمة اللي اترفعت من الاستوديو ومبقتش مستخدمة -> تتمسح من الريبو
 function orphans(before,after){
-  const used=new Set();const paths=p=>[p.image,p.thumb,p.preview,p.video].filter(x=>typeof x=="string"&&x.startsWith("/images/uploads/s/"));
+  const used=new Set();const paths=p=>[p.image,p.thumb,p.preview,p.video,p.mini].filter(x=>typeof x=="string"&&x.startsWith("/images/uploads/s/"));
   after.forEach(p=>paths(p).forEach(x=>used.add(x)));
   const del=new Set();before.forEach(p=>paths(p).forEach(x=>{if(!used.has(x))del.add(x)}));
   return [...del].map(x=>x.slice(1));
