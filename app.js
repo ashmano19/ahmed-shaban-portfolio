@@ -152,3 +152,8 @@ function renderLatest(){if(!LTS)LTS=[ltMake("latest",p=>ltSrc(p),{ar:"أحدث �
  const step=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;const to=goal();x+=(to-x)*(1-Math.exp(-dt*9));if(Math.abs(to-x)<.4){x=to;on=false}put();if(on)requestAnimationFrame(step)};
  const go=()=>{if(calm.matches){x=0;put();return}if(!on){on=true;last=performance.now();requestAnimationFrame(step)}};
  addEventListener("scroll",go,{passive:true});const ro=new ResizeObserver(measure);[n,g,g.parentElement,document.body].forEach(e=>ro.observe(e));new MutationObserver(measure).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});measure()})();
+
+/* تنعيم حواف اللوجو نص بيكسل على الشاشات العادية (الشاشات العالية الدقة مش محتاجاه) — بيتحسب من جديد مع الزوم */
+(function(){const r=document.documentElement.style,h=document.querySelector(".hl");
+ const set=()=>{const d=devicePixelRatio||1,b=d<1.5?.52/d:0,w=h?h.getBoundingClientRect().width:0;r.setProperty("--soft",b?`blur(${b.toFixed(3)}px)`:"none");r.setProperty("--softH",b&&w?`blur(${(b*366/w).toFixed(3)}px)`:"none")};
+ addEventListener("resize",set);set()})();

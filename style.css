@@ -127,3 +127,4 @@ footer{padding-bottom:84px}
 @keyframes hlName{from{opacity:0;clip-path:inset(-2px 50%)}30%{opacity:1}to{clip-path:inset(-2px -2px)}}
 @keyframes hlFade{from{opacity:0}}
 @keyframes hlShine{0%{opacity:1;transform:translateX(0) skewX(-18deg)}99%{opacity:1;transform:translateX(560px) skewX(-18deg)}100%{opacity:0;transform:translateX(560px) skewX(-18deg)}}
+.nav .logo img{filter:var(--soft,none)}.hl-s,.hl-w{filter:var(--softH,none)}
