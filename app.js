@@ -116,7 +116,7 @@ function ltMake(id,ok,name){const s=$(id);if(!s)return null;const tr=s.querySele
  /* حركة مستمرة: بتبطّأ تحت الماوس، والسحب بالإيد والأسهم شغالين في نفس الوقت */
  const frame=now=>{const row=tr.firstElementChild;if(!row||s.hidden||!m.vis||document.hidden){m.on=false;return}
   const dt=Math.min(.05,(now-m.last)/1000||0);m.last=now;const W=Math.abs(row.children[m.items.length].offsetLeft-row.children[0].offsetLeft)||1;
-  const still=m.drag||now<m.hold||ltBusy()||tr.querySelector(":focus-visible")||ltCalm(),goal=still?0:s.matches(":hover")&&matchMedia("(hover:hover)").matches?18:55;
+  const still=m.drag||now<m.hold||ltBusy()||tr.querySelector(":focus-visible")||ltCalm(),goal=still?0:s.matches(":hover")&&matchMedia("(hover:hover)").matches?24:72;
   m.v+=(goal-m.v)*Math.min(1,dt*5);const p=m.push*(1-Math.exp(-dt*7));m.push-=p;m.x=((m.x+m.v*dt+p)%W+W)%W;
   row.style.transform=`translate3d(${(m.x*dir()).toFixed(2)}px,0,0)`;requestAnimationFrame(frame)};
  const run=()=>{if(m.on||!m.vis)return;m.on=true;m.last=performance.now();requestAnimationFrame(frame)};
