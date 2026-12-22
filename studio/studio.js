@@ -348,9 +348,9 @@ async function addFiles(files,tgt){tgt=tgt||{mode:S.up};const cid=tgt.cid||cur,c
 let vmod=null;
 let fmod=null,vctl={};
 // نسخة الكاروسيل الخفيفة — لو ما نفعتش الفيديو بيترفع عادي من غيرها
-async function mini(vf){vpSet("بعمل نسخة خفيفة للكاروسيل…");let t;try{if(!fmod)fmod=import("/studio/fast.js?v=19");const m=await fmod,b=await Promise.race([m.miniClip(vf,vctl),new Promise((_,rej)=>t=setTimeout(()=>{if(vctl.cancel)vctl.cancel().catch?.(()=>{});rej(new Error("timeout"))},90000))]);return b.size>1000&&b.size<vf.size?b:null}catch(e){console.warn("mini",e);return null}finally{clearTimeout(t);vctl={}}}
+async function mini(vf){vpSet("بعمل نسخة خفيفة للكاروسيل…");let t;try{if(!fmod)fmod=import("/studio/fast.js?v=20");const m=await fmod,b=await Promise.race([m.miniClip(vf,vctl),new Promise((_,rej)=>t=setTimeout(()=>{if(vctl.cancel)vctl.cancel().catch?.(()=>{});rej(new Error("timeout"))},300000))]);return b.size>1000&&b.size<vf.size?b:null}catch(e){console.warn("mini",e);return null}finally{clearTimeout(t);vctl={}}}
 async function squeeze(f,i,n,cnt){const tag=n>1?` ${i+1} من ${n}`:"";vpSet(`بضغط الفيديو${tag}…`,cnt,0);
-  try{if(!fmod)fmod=import("/studio/fast.js?v=19");const fm=await fmod;vpStart=Date.now();
+  try{if(!fmod)fmod=import("/studio/fast.js?v=20");const fm=await fmod;vpStart=Date.now();
     return await fm.fastCompress(f,(p,pass)=>{const t=`بضغط الفيديو${tag}… ${Math.round(p*100)}%`+(pass>1?" (محاولة أصغر)":"");$("bmsg").textContent=t;showProg((i+p)/n);vpSet(t,null,p)},vctl)}
   catch(e){vctl={};if(cancelled)throw e;if(e&&e.message=="toobig")throw e;console.warn("fast compress → ffmpeg",e)}
   vpSet("بحمّل أداة الضغط الاحتياطية (أبطأ)…",cnt,0);

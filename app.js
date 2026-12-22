@@ -98,8 +98,8 @@ function renderMediaOrder(id,cc){
 /* أحدث الفيديوهات + أحدث الصور: كاروسيلين تحت الألبومات، بيتحدّثوا لوحدهم من gallery.json — وقت الرفع مكتوب جوه اسم الملف (base36) */
 const ltTime=p=>{const m=((p.video||"")+" "+(p.image||"")).match(/\/([a-z0-9]{8})-\d+\.\w+/);const t=m?parseInt(m[1],36):0;return t>15e11&&t<Date.now()+864e5?t:0};
 const ltSrc=p=>p.preview||(/\.(mp4|webm|mov)(\?|$)/i.test(p.video||"")?p.video:"");
-/* نسخ خفيفة (8 ثواني) في images/carousel لو موجودة، غير كده الأصلي وبيتكرر أول 8 ثواني بس */
-const ltMini=p=>{if(p.mini)return p.mini;const f=ltSrc(p).split("?")[0].split("/").pop();return D.cl.has(f.replace(/\.\w+$/,""))?"/images/carousel/"+f+"?v=2":ltSrc(p)};
+/* نسخ خفيفة بطول الفيديو كامل في images/carousel لو موجودة، غير كده نسخة الاستوديو (mini) أو الأصلي */
+const ltMini=p=>{const f=ltSrc(p).split("?")[0].split("/").pop();return D.cl.has(f.replace(/\.\w+$/,""))?"/images/carousel/"+f+"?v=3":p.mini||ltSrc(p)};
 const ltAr=p=>p.w&&p.h?p.w/p.h:D.clAr[p.image]||0;
 function ltPick(ok){const per=3,max=24,n={},out=[],ids=new Set(D.c.map(c=>c.id)),all=D.g.filter(p=>!p.cover&&ok(p)&&ids.has(p.category)).map((p,i)=>({p,i,t:ltTime(p)})).sort((a,b)=>b.t-a.t||a.i-b.i);
  const add=x=>{out.push(x);n[x.p.category]=(n[x.p.category]||0)+1};
@@ -108,10 +108,10 @@ function ltPick(ok){const per=3,max=24,n={},out=[],ids=new Set(D.c.map(c=>c.id))
  return out.sort((a,b)=>b.t-a.t||a.i-b.i).map(x=>x.p)}
 const ltCalm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,ltBusy=()=>$("lb").classList.contains("show");
 function ltMake(id,ok,name){const s=$(id);if(!s)return null;const tr=s.querySelector(".lt-track"),[prev,next]=s.querySelectorAll(".lt-nav button"),dir=()=>document.documentElement.dir=="rtl"?1:-1;
- const m={items:[],key:"",x:0,push:0,v:0,vis:false,on:false,last:0,drag:null,moved:false,hold:0},seen=new Set();let io;
+ const m={items:[],key:"",x:0,push:0,v:0,vis:false,on:false,last:0,drag:null,moved:false,hold:0},seen=new Set(),at={};let io;
  /* الفيديوهات شغالة لوحدها ومن غير صوت، بس اللي ظاهر منها على الشاشة عشان النت والبطارية */
  const sync=()=>{const off=document.hidden||s.hidden||ltBusy()||ltCalm();tr.querySelectorAll("video").forEach(v=>{if(off||!seen.has(v)){if(!v.paused)v.pause();return}
-  v.muted=true;if(!v.src){v.onplaying=()=>v.classList.add("on");v.ontimeupdate=()=>{if(v.currentTime>8.2)v.currentTime=0};v.src=v.dataset.src}if(v.paused){const r=v.play();if(r)r.catch(()=>{})}})};
+  v.muted=true;if(!v.src){v.onplaying=()=>v.classList.add("on");/* النسخة التانية من الكارت تكمّل من نفس الثانية */const n=v.closest(".lt-card").dataset.n;v.ontimeupdate=()=>{if(!v.paused)at[n]=v.currentTime};v.onloadedmetadata=()=>{if(at[n]>1&&at[n]<v.duration)v.currentTime=at[n]};v.src=v.dataset.src}if(v.paused){const t=at[v.closest(".lt-card").dataset.n];if(v.readyState&&t>=0&&Math.abs(v.currentTime-t)>1)v.currentTime=t;const r=v.play();if(r)r.catch(()=>{})}})};
  const watch=()=>{if(io)io.disconnect();seen.clear();io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));sync()},{threshold:.15});tr.querySelectorAll("video").forEach(v=>io.observe(v))};
  /* حركة مستمرة: بتبطّأ تحت الماوس، والسحب بالإيد والأسهم شغالين في نفس الوقت */
  const frame=now=>{const row=tr.firstElementChild;if(!row||s.hidden||!m.vis||document.hidden){m.on=false;return}
