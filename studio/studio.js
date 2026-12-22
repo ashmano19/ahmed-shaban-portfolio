@@ -273,10 +273,19 @@ function canvasOf(srcEl,w,h,max){const [W,H]=C.fitSize(w,h,max),cv=document.crea
 function enc(cv,q){return new Promise(res=>cv.toBlob(b=>{if(b&&b.type=="image/webp")res({blob:b,ext:"webp"});else cv.toBlob(j=>res({blob:j,ext:"jpg"}),"image/jpeg",q)},"image/webp",q))}
 async function decode(file){if(window.createImageBitmap){try{const bm=await createImageBitmap(file,{imageOrientation:"from-image"});return {el:bm,w:bm.width,h:bm.height}}catch(_){}}
   return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>res({el:im,w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>rej(new Error("img"));im.src=u})}
-function frame(file){return new Promise((res,rej)=>{const v=document.createElement("video"),u=URL.createObjectURL(file);let done=false;const fail=()=>{if(!done){done=true;rej(new Error("vid"))}};
-  v.muted=true;v.playsInline=true;v.preload="auto";v.onerror=fail;setTimeout(fail,20000);
-  v.onloadedmetadata=()=>{v.currentTime=Math.min(1,(v.duration||3)/3)};
-  v.onseeked=()=>{if(done)return;done=true;res({el:v,w:v.videoWidth,h:v.videoHeight,url:u})};v.src=u})}
+// لقطة الغلاف: بنستنى الصورة تترسم فعلًا بعد كل قفزة، ولو طلعت سودا بنجرب وقت تاني وناخد أوضح لقطة
+async function frame(file){const v=document.createElement("video"),u=URL.createObjectURL(file),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const on=(ev,ms)=>new Promise((res,rej)=>{const end=f=>{clearTimeout(t);v.removeEventListener(ev,ok);v.removeEventListener("error",bad);f()},ok=()=>end(res),bad=()=>end(()=>rej(new Error("vid"))),t=setTimeout(bad,ms);v.addEventListener(ev,ok);v.addEventListener("error",bad)});
+  v.muted=true;v.playsInline=true;v.preload="auto";const meta=on("loadedmetadata",20000);v.src=u;await meta;
+  const d=isFinite(v.duration)&&v.duration>0?v.duration:3,small=document.createElement("canvas");small.width=small.height=24;const sx=small.getContext("2d",{willReadFrequently:true});
+  const light=()=>{sx.fillStyle="#000";sx.fillRect(0,0,24,24);sx.drawImage(v,0,0,24,24);const a=sx.getImageData(0,0,24,24).data;let s=0;for(let i=0;i<a.length;i+=4)s+=a[i]*.3+a[i+1]*.59+a[i+2]*.11;return s/576};
+  let best=null,bl=-1;
+  for(const t of [Math.min(1,d/3),Math.min(2,d/2),d*.25,d*.5,d*.75]){
+    const sk=on("seeked",best?6000:20000);v.currentTime=t;try{await sk}catch(e){if(best)break;throw e}
+    let l=0;for(let k=0;k<6;k++){if(v.readyState>=2)l=light();if(l>24)break;await wait(80)}
+    if(l>bl){bl=l;best=canvasOf(v,v.videoWidth,v.videoHeight,720)}
+    if(l>24)break}
+  const w=v.videoWidth,h=v.videoHeight;v.removeAttribute("src");v.load();if(!best||!w)throw new Error("vid");return {el:best,w,h,url:u}}
 let adding=false,queue=[],vpT=0,vpStart=0;
 const VEXT=/\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i,isVid=f=>f.type.startsWith("video/")||VEXT.test(f.name);
 // لوحة تقدم واضحة في نص الشاشة أثناء تجهيز/ضغط الفيديوهات
