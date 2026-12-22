@@ -25,7 +25,7 @@ footer{text-align:center;padding:30px;opacity:.5;border-top:1px solid #222}
 .lb img{max-width:calc(100vw - 220px);max-height:84vh;border-radius:6px}@media(max-width:700px){.lb img{max-width:100vw}}.lb p{margin-top:10px}.lb button{position:absolute;cursor:pointer;color:#fff;display:grid;place-items:center;border:1px solid #ffffff26;background:#ffffff12;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .25s,border-color .25s,color .25s,transform .25s;z-index:2}.lb button:hover{background:#CEA111;border-color:#CEA111;color:#111}
 .x{top:18px;inset-inline-end:24px;width:52px;height:52px;border-radius:50%}.x:hover{transform:rotate(90deg)}.ar{top:50%;width:64px;height:160px;border-radius:40px;transform:translateY(-50%)}.ar svg{width:34px;height:34px}.ar.p{left:28px}.ar.p:hover{transform:translateY(-50%) translateX(-4px)}.ar.n{right:28px}.ar.n:hover{transform:translateY(-50%) translateX(4px)}@media(max-width:700px){.ar{width:44px;height:110px;border-radius:30px;background:#0007}.ar.p{left:8px}.ar.n{right:8px}}
 @media(max-width:700px){.hero{max-height:640px}.about{grid-template-columns:1fr}.nav nav{gap:12px;font-size:.9rem}.logo img{height:46px;display:block}}
-.hero-logo img{width:round(clamp(216px,26vw,366px),2px);height:auto;display:block;margin:0 auto 10px}
+.hero-logo .hl{width:round(clamp(216px,26vw,366px),2px);height:auto;display:block;margin:0 auto 10px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .card{position:relative;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:#1c1c1c}
 .card img{width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1));transition:transform .5s}.card:hover img{transform:scale(calc(var(--z,1)*1.06))}
@@ -40,7 +40,7 @@ footer{text-align:center;padding:30px;opacity:.5;border-top:1px solid #222}
 .hero-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;z-index:0;opacity:.5;transform:perspective(1100px) rotateY(calc(var(--mx)*-5deg)) rotateX(calc(var(--my)*4deg)) translate3d(calc(var(--mx)*-22px),calc(var(--my)*-16px),0) scale(calc(1.1 + var(--z,0)*.05));will-change:transform}
 .hero-in{transform:none}
 .hero-in>*{transform-style:preserve-3d}#tagline{transform:translateZ(35px)}.hero-in .btn{display:inline-block;transform:translateZ(50px)}
-.hero-logo img{filter:drop-shadow(0 10px 18px #000a)}
+.hero-logo .hl{filter:drop-shadow(0 10px 18px #000a)}
 @media(prefers-reduced-motion:reduce){.hero-bg,.hero-in,.hero-in>*{transform:none!important}}
 
 .gsub{grid-column:1/-1;margin:18px 0 4px;font-size:15px;letter-spacing:4px;color:#CEA111;font-weight:600;border-bottom:1px solid #CEA11155;padding-bottom:8px}.gsub:first-child{margin-top:0}.grid figure.vid{aspect-ratio:9/16}.grid.reels figure:not(.vid){aspect-ratio:4/5}
@@ -114,3 +114,19 @@ footer{padding-bottom:84px}
 @media(max-width:380px){.nav .logo img{width:105px;height:54px}}
 .nav .logo{transition:transform .8s cubic-bezier(.65,0,.25,1)}
 @media(prefers-reduced-motion:reduce){.nav .logo{transition:none}}
+/* ظهور اللوجو الكبير عند فتح الموقع أو تحديثه: الدهبي يترسم، الجناحين يدخلوا، الاسم يفتح من النص، وبعدين لمعة */
+.hl{overflow:visible}.hl-s,.hl-d{fill:#CEA111}.hl-s{stroke:#f3d37a;stroke-width:1.6;stroke-dasharray:1;stroke-opacity:0}.hl-w{fill:#fff}.hl-x{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.hl-s{animation:hlDraw 1.15s cubic-bezier(.6,0,.2,1) .15s backwards,hlFill .6s ease .95s backwards,hlInk 1.6s linear .15s}
+.hl-l{animation:hlL .8s cubic-bezier(.2,.8,.2,1) .95s backwards}.hl-r{animation:hlR .8s cubic-bezier(.2,.8,.2,1) .95s backwards}
+.hl-n{animation:hlName .9s cubic-bezier(.65,0,.2,1) 1.3s backwards}.hl-d{animation:hlFade .5s ease 2s backwards}
+.hl-x{animation:hlShine 1.1s ease-in-out 2.15s backwards}
+.hero-in .btn{animation:hlFade .7s ease 1.7s backwards}}
+@keyframes hlDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes hlFill{from{fill-opacity:0}}
+@keyframes hlInk{0%,70%{stroke-opacity:1}100%{stroke-opacity:0}}
+@keyframes hlL{from{opacity:0;transform:translate(-46px,26px)}}
+@keyframes hlR{from{opacity:0;transform:translate(46px,26px)}}
+@keyframes hlName{from{opacity:0;clip-path:inset(-2px 50%)}30%{opacity:1}to{clip-path:inset(-2px -2px)}}
+@keyframes hlFade{from{opacity:0}}
+@keyframes hlShine{0%{opacity:1;transform:translateX(0) skewX(-18deg)}99%{opacity:1;transform:translateX(560px) skewX(-18deg)}100%{opacity:0;transform:translateX(560px) skewX(-18deg)}}
