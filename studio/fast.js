@@ -27,14 +27,16 @@ export async function fastCompress(file, onP = () => {}, ctl = {}) {
     return out;
   } finally { try { input.dispose && input.dispose() } catch (_) {} }
 }
-// نسخة خفيفة للكاروسيل في الصفحة الرئيسية: أول 8 ثواني، طولي 540×960، من غير صوت
+// نسخة خفيفة للكاروسيل في الصفحة الرئيسية: أول 8 ثواني، بنفس اتجاه الفيديو (طولي أو عرض)، من غير صوت
 export async function miniClip(file, ctl = {}) {
   if (typeof VideoEncoder == "undefined") throw new Error("nowebcodecs");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   try {
+    const vt = await input.getPrimaryVideoTrack(); if (!vt) throw new Error("novideo");
+    const w = vt.displayWidth, h = vt.displayHeight, s = Math.min(1, 540 / Math.min(w, h));
     const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
     const conv = await Conversion.init({ input, output, trim: { start: 0, end: 8 }, showWarnings: false, audio: { discard: true },
-      video: { codec: "avc", bitrate: 900000, width: 540, height: 960, fit: "cover", frameRate: 30, forceTranscode: true } });
+      video: { codec: "avc", bitrate: 900000, width: even(w * s), height: even(h * s), fit: "cover", frameRate: 30, forceTranscode: true } });
     if (!conv.isValid) throw new Error("invalid");
     ctl.cancel = () => conv.cancel();
     await conv.execute();
