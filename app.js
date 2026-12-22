@@ -101,11 +101,14 @@ const ltSrc=p=>p.preview||(/\.(mp4|webm|mov)(\?|$)/i.test(p.video||"")?p.video:"
 /* نسخ خفيفة بطول الفيديو كامل في images/carousel لو موجودة، غير كده نسخة الاستوديو (mini) أو الأصلي */
 const ltMini=p=>{const f=ltSrc(p).split("?")[0].split("/").pop();return D.cl.has(f.replace(/\.\w+$/,""))?"/images/carousel/"+f+"?v=3":p.mini||ltSrc(p)};
 const ltAr=p=>p.w&&p.h?p.w/p.h:D.clAr[p.image]||0;
-function ltPick(ok){const per=3,max=24,n={},out=[],ids=new Set(D.c.map(c=>c.id)),all=D.g.filter(p=>!p.cover&&ok(p)&&ids.has(p.category)).map((p,i)=>({p,i,t:ltTime(p)})).sort((a,b)=>b.t-a.t||a.i-b.i);
- const add=x=>{out.push(x);n[x.p.category]=(n[x.p.category]||0)+1};
- for(const x of all)if(!n[x.p.category])add(x);
- for(const x of all){if(out.length>=max)break;if(!out.includes(x)&&n[x.p.category]<per)add(x)}
- return out.sort((a,b)=>b.t-a.t||a.i-b.i).map(x=>x.p)}
+/* الاختيار: الأحدث من كل ألبوم + صور متنوعة من آخر 20. الترتيب عشوائي كل فتحة، والألبوم الواحد متباعد على قد ما ينفع (حتى عند اللفة) */
+function ltPick(ok){const per=3,max=24,rnd=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const by={},ids=new Set(D.c.map(c=>c.id));D.g.forEach((p,i)=>{if(!p.cover&&ok(p)&&ids.has(p.category))(by[p.category]=by[p.category]||[]).push({p,i,t:ltTime(p)})});
+ const groups=Object.values(by).map(a=>{a.sort((x,y)=>y.t-x.t||x.i-y.i);const rest=a.slice(1,20);return[a[0],...(a[0].p.video?rest:rnd(rest))].slice(0,per).map(x=>x.p)});
+ let best=[],top=-1;for(let k=0;k<150;k++){const out=[];for(let r=0;r<per;r++)out.push(...rnd(groups.filter(g=>g[r])).map(g=>g[r]));out.length=Math.min(out.length,max);
+  let gap=out.length;out.forEach((p,i)=>{for(let d=1;d<gap;d++)if(out[(i+d)%out.length].category==p.category){gap=d;break}});
+  if(gap>top){top=gap;best=out}}
+ return best}
 const ltCalm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,ltBusy=()=>$("lb").classList.contains("show");
 function ltMake(id,ok,name){const s=$(id);if(!s)return null;const tr=s.querySelector(".lt-track"),[prev,next]=s.querySelectorAll(".lt-nav button"),dir=()=>document.documentElement.dir=="rtl"?1:-1;
  const m={items:[],key:"",x:0,push:0,v:0,vis:false,on:false,last:0,drag:null,moved:false,hold:0},seen=new Set(),at={};let io;
