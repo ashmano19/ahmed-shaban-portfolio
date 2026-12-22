@@ -108,12 +108,9 @@ footer{padding-bottom:84px}
 @media(max-width:1000px){.lt-track{--n:4}}
 @media(max-width:700px){.lt-track{--n:3;--g:10px}.lt-card span{padding:26px 8px 7px;font-size:.8rem}.lt-head h2{font-size:1.35rem}.lt-nav button{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.lt-card video{transition:none}}
-/* اللوجو: مقاسات بالبيكسل الصحيح ومن غير تكبير 3D عشان يفضل حاد */
-.nav{padding:5px round(5%,1px)}.nav .logo img{width:183px;height:94px}
-@media(max-width:700px){.nav{padding-block:10px}.nav .logo img{width:117px;height:60px}}
-@media(max-width:380px){.nav .logo img{width:105px;height:54px}}
-.nav .logo{transition:transform .8s cubic-bezier(.65,0,.25,1)}
-@media(prefers-reduced-motion:reduce){.nav .logo{transition:none}}
+/* لوجو الهيدر: العلامة بس وصغيرة عشان تفضل حادة، ومكانها بيتحدد من app.js على حسب النزول في الصفحة */
+.nav{padding:14px round(5%,1px)}.nav .logo{flex:none}.nav .logo img{width:49px;height:42px}
+@media(max-width:700px){.nav{padding-block:12px}.nav .logo img{width:42px;height:36px}}
 /* ظهور اللوجو الكبير عند فتح الموقع أو تحديثه: الدهبي يترسم، الجناحين يدخلوا، الاسم يفتح من النص، وبعدين لمعة */
 .hl{overflow:visible}.hl-s,.hl-d{fill:#CEA111}.hl-s{stroke:#f3d37a;stroke-width:1.6;stroke-dasharray:1;stroke-opacity:0}.hl-w{fill:#fff}.hl-x{opacity:0}
 @media(prefers-reduced-motion:no-preference){

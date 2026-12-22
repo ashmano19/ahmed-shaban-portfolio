@@ -144,9 +144,11 @@ function ltMake(id,ok,name){const s=$(id);if(!s)return null;const tr=s.querySele
 let LTS;
 function renderLatest(){if(!LTS)LTS=[ltMake("latest",p=>ltSrc(p),{ar:"أحدث الفيديوهات",en:"Latest Videos"}),ltMake("latestPhotos",p=>!p.video&&!p.preview&&p.image,{ar:"أحدث الصور",en:"Latest Photos"})].filter(Boolean);LTS.forEach(m=>m.render())}
 
-/* اللوجو: مع النزول بيمشي لحد ما يقف جنب القائمة، ومع الرجوع لفوق بيرجع مكانه */
-(function(){const g=document.querySelector(".nav .logo"),n=document.querySelector(".nav nav");if(!g||!n)return;let down=false;
- const place=()=>{const p=g.parentElement.getBoundingClientRect(),a=p.left+g.offsetLeft,b=a+g.offsetWidth,r=n.getBoundingClientRect(),left=a>r.left,gap=(left?a-r.right:r.left-b)-28;
-  g.style.transform=down&&gap>40?`translateX(${Math.round(left?-gap:gap)}px)`:"none"};
- const onScroll=()=>{const d=down?scrollY>40:scrollY>120;if(d!=down){down=d;place()}};
- addEventListener("scroll",onScroll,{passive:true});new ResizeObserver(place).observe(n);new ResizeObserver(place).observe(g.parentElement);new MutationObserver(place).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});if(document.fonts)document.fonts.ready.then(place);onScroll()})();
+/* اللوجو: بيمشي ناحية القائمة على قد النزول في الصفحة — أول الصفحة في مكانه، وآخرها جنب القائمة */
+(function(){const g=document.querySelector(".nav .logo"),n=document.querySelector(".nav nav");if(!g||!n)return;let gap=0,sign=-1,x=0,on=false,last=0;const calm=matchMedia("(prefers-reduced-motion: reduce)");
+ const measure=()=>{const a=g.parentElement.getBoundingClientRect().left+g.offsetLeft,b=a+g.offsetWidth,r=n.getBoundingClientRect(),left=a>r.left;sign=left?-1:1;gap=Math.max(0,(left?a-r.right:r.left-b)-(innerWidth<700?14:28));go()};
+ const goal=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?gap*Math.min(1,Math.max(0,scrollY/m)):0};
+ const put=()=>{const d=devicePixelRatio||1,v=Math.round(x*d)/d;g.style.transform=v?`translateX(${sign*v}px)`:"none"};
+ const step=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;const to=goal();x+=(to-x)*(1-Math.exp(-dt*9));if(Math.abs(to-x)<.4){x=to;on=false}put();if(on)requestAnimationFrame(step)};
+ const go=()=>{if(calm.matches){x=0;put();return}if(!on){on=true;last=performance.now();requestAnimationFrame(step)}};
+ addEventListener("scroll",go,{passive:true});const ro=new ResizeObserver(measure);[n,g,g.parentElement,document.body].forEach(e=>ro.observe(e));new MutationObserver(measure).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});measure()})();
