@@ -54,6 +54,11 @@
       "order": "photos"
     },
     {
+      "id": "transfers",
+      "name_ar": "الانتقالات",
+      "name_en": "Transfers"
+    },
+    {
       "id": "summer",
       "name_ar": "صيف",
       "name_en": "Summer"
@@ -67,11 +72,6 @@
       "id": "tamer-hosny",
       "name_ar": "تامر حسني",
       "name_en": "Tamer Hosny"
-    },
-    {
-      "id": "transfers",
-      "name_ar": "الانتقالات",
-      "name_en": "Transfers"
     }
   ]
 }
