@@ -151,3 +151,20 @@ footer{padding-bottom:84px}
 .bookf:hover,.bookf:focus-visible{color:#fff;filter:none;background:linear-gradient(145deg,#ffffff4d,#ffffff14 45%,#ffd97a52),#17130ab0;box-shadow:inset 0 1px 1px #ffffff99,inset 0 -12px 20px -10px #ffd97acc,0 16px 34px -10px #000d,0 0 34px #cea11173}
 .bookf:hover::after{transform:translateX(330%);transition:transform .8s ease}
 @media(prefers-reduced-motion:reduce){.bookf::after{display:none}}
+
+/* نافذة المشاركة */
+button.adm{background:none;border:0;padding:0;font:inherit;cursor:pointer;opacity:.8}button.adm:hover{opacity:1}
+.shd{box-sizing:border-box;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:26px 24px 24px;border:1px solid #cea11180;border-radius:28px;color:#fff;text-align:center;background:linear-gradient(150deg,#ffffff24,#ffffff08 45%,#ffd97a1f),#141210e6;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 1px #ffffff59,0 30px 80px -20px #000}
+.shd::backdrop{background:#000a;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.shd[open]{animation:shIn .28s cubic-bezier(.2,.8,.3,1)}@keyframes shIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.shd h2{margin:0;font-size:1.5rem;color:#f3d37a}.shd p{margin:6px 0 16px;opacity:.8;font-size:.95rem}
+.shd img{display:block;width:240px;height:240px;margin:0 auto 18px;border-radius:18px}
+.shx{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}.shx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.shx:hover{color:#f3d37a}
+.shl{display:flex;align-items:center;gap:8px;padding:5px;border-radius:16px;background:#0006;border:1px solid #ffffff1f}.shl a{flex:1;min-width:0;color:#fff;font-size:.95rem;font-family:Cairo,sans-serif}
+.shl button,.sha a,.sha button{box-sizing:border-box;min-height:44px;display:grid;place-items:center;border:1px solid #ffffff2e;border-radius:13px;padding:0 12px;font:inherit;font-size:.95rem;color:#ffe9ae;background:linear-gradient(145deg,#ffffff2b,#ffffff0d 50%,#ffd97a24);cursor:pointer;white-space:nowrap}
+.shl button{min-width:84px;background:#CEA111;border-color:#CEA111;color:#111;font-weight:700}.shl button:hover{filter:brightness(1.1)}
+.sha{display:flex;gap:8px;margin-top:10px}.sha>*{flex:1}.sha [hidden]{display:none}.sha>:hover{color:#fff;border-color:#f3d37a}
+.shd :focus-visible{outline:2px solid #ffe08a;outline-offset:2px}
+@media(max-height:620px){.shd img{width:180px;height:180px}}@media(prefers-reduced-motion:reduce){.shd[open]{animation:none}}
+.shb+.adm{margin-inline-start:-12px}
+@media(max-width:700px){.shb+.adm{margin-inline:-4px -7px}}@media(max-width:350px){header.nav nav{gap:7px;font-size:.75rem}}

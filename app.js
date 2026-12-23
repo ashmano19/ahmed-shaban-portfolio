@@ -9,7 +9,7 @@ Promise.all(["settings","categories","gallery","contact","downloads","featured",
 const vkey=p=>{const u=/\.(mp4|webm|mov)(\?|$)/i.test(p.video||"")?p.video:p.image||"";return u.split("?")[0].split("/").pop().replace(/\.\w+$/,"")};
 function deepLink(){const v=new URLSearchParams(location.search).get("v");if(!v)return;let i=list.findIndex(p=>vkey(p)==v);if(i<0){const it=D.g.find(p=>vkey(p)==v);if(!it||!it.category)return;history.replaceState(null,"",location.pathname+location.search+"#/category/"+encodeURIComponent(it.category));render();$("gallery").scrollIntoView();i=list.findIndex(p=>vkey(p)==v)}if(i>=0)open(i)}
 function render(){const t=T[L],s=D.s;document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
-$("lang").textContent=L=="ar"?"EN":"عربي";document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
+$("lang").textContent=L=="ar"?"EN":"عربي";renderShare();document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
 $("fname").textContent=s["name_"+L];$("tagline").textContent=s["tagline_"+L];document.title=s["name_"+L];
 $("heroBg").style.backgroundImage=`url(${s.hero_image})`;$("yr").textContent="2017";
 renderNav();renderBook();renderLatest();
@@ -178,3 +178,14 @@ function renderLatest(){if(!LTS)LTS=[ltMake("latest",p=>ltSrc(p),{ar:"أحدث �
 (function(){const b=document.getElementById("contactBox");if(!b||!matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches)return;
  b.addEventListener("pointermove",e=>{const a=e.target.closest("a.ci");if(!a)return;const r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,s=a.style;s.setProperty("--x",x*100+"%");s.setProperty("--y",y*100+"%");s.setProperty("--ry",(x-.5)*22+"deg");s.setProperty("--rx",(.5-y)*22+"deg")});
  b.addEventListener("pointerout",e=>{const a=e.target.closest("a.ci");if(a&&!a.contains(e.relatedTarget))["--x","--y","--rx","--ry"].forEach(k=>a.style.removeProperty(k))})})();
+/* مشاركة الموقع: الرابط والباركود */
+const SHT={ar:{b:"مشاركة الموقع",p:"امسح الباركود بالكاميرا أو ابعت الرابط",c:"نسخ",ok:"اتنسخ ✓",w:"واتساب",s:"حفظ الباركود",m:"مشاركة",x:"إغلاق",q:"باركود موقع أحمد شعبان",t:"أعمال أحمد شعبان في التصوير والمونتاج"},
+en:{b:"Share this site",p:"Scan the QR code or send the link",c:"Copy",ok:"Copied ✓",w:"WhatsApp",s:"Save QR code",m:"Share",x:"Close",q:"QR code for Ahmed Shaban's site",t:"Ahmed Shaban's photography and video work"}},SHU="https://ahmedshaban-ph.com/";
+function renderShare(){const t=SHT[L];$("shb").title=t.b;$("shb").setAttribute("aria-label",t.b);$("shx").setAttribute("aria-label",t.x);$("shQ").alt=t.q;
+$("shT").textContent=t.b;$("shP").textContent=t.p;$("shC").textContent=t.c;$("shW").textContent=t.w;$("shS").textContent=t.s;$("shM").textContent=t.m;$("shM").hidden=!navigator.share;
+$("shW").href="https://wa.me/?text="+encodeURIComponent(t.t+"\n"+SHU)}
+(function(){const d=$("shd");let tm;$("shb").onclick=()=>{d.showModal();const r=document.documentElement;if(innerWidth==r.clientWidth)r.style.overflow="hidden"};
+d.addEventListener("close",()=>{document.documentElement.style.overflow=""});$("shx").onclick=()=>d.close();d.onclick=e=>{if(e.target==d)d.close()};
+$("shM").onclick=()=>navigator.share({title:SHT[L].t,url:SHU}).catch(()=>{});
+$("shC").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(SHU)}catch{const i=document.createElement("textarea");i.value=SHU;d.append(i);i.select();ok=document.execCommand("copy");i.remove()}
+if(!ok)return;$("shC").textContent=SHT[L].ok;clearTimeout(tm);tm=setTimeout(()=>{$("shC").textContent=SHT[L].c},2000)}})();
