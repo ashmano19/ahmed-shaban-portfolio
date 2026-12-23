@@ -168,3 +168,6 @@ button.adm{background:none;border:0;padding:0;font:inherit;cursor:pointer;opacit
 @media(max-height:620px){.shd img{width:180px;height:180px}}@media(prefers-reduced-motion:reduce){.shd[open]{animation:none}}
 .shb+.adm{margin-inline-start:-12px}
 @media(max-width:700px){.shb+.adm{margin-inline:-4px -7px}}@media(max-width:350px){header.nav nav{gap:7px;font-size:.75rem}}
+/* أيقونات التواصل أصغر شوية */
+.contact a.ci{width:62px;height:62px;border-radius:21px}.contact a.ci svg{width:26px;height:26px}
+@media(max-width:700px){.contact a.ci{width:58px;height:58px;border-radius:19px}.contact a.ci svg{width:24px;height:24px}}
